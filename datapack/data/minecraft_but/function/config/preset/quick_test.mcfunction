@@ -10,5 +10,7 @@ scoreboard players set #mb_pvp mb 1
 scoreboard players set #mb_spread mb 0
 scoreboard players set #mb_sound mb 1
 scoreboard players set #mb_capacity mb 20
+scoreboard players set #mb_quick mb 1
+scoreboard players set #mb_surprise mb 1
 scoreboard players operation #mb_size mb = #mb_initial mb
 function minecraft_but:config/show

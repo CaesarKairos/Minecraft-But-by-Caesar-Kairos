@@ -17,4 +17,5 @@ scoreboard objectives remove mb_excluded
 data remove storage minecraft_but:meta ready
 data remove storage minecraft_but:meta mode
 data remove storage minecraft_but:meta exclusions
+data remove storage minecraft_but:meta surprise
 tellraw @s "Remova o ZIP antes do próximo /reload."

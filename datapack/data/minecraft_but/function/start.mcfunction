@@ -28,6 +28,7 @@ execute as @a[tag=mb_member] run function minecraft_but:core/activate
 scoreboard players reset @a mb_join
 scoreboard players reset @a mb_leave
 bossbar set minecraft_but:clock players @a[tag=mb_member]
+scoreboard players set #mb_hidden mb 0
 scoreboard players operation #mb_left mb = #mb_prep mb
 function minecraft_but:core/clock/init
 tellraw @a[tag=mb_member] "Preparação iniciada."

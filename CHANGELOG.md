@@ -1,3 +1,8 @@
+# 0.3.0
+
+- Inventory Swap usa intervalos surpresa de 1 a 5 minutos e aviso de 5 segundos. O preset rápido sorteia 10 a 20 segundos.
+- O comando `config/surprise` alterna para o relógio fixo. Position Swap mantém o relógio fixo.
+
 # 0.2.1
 
 - Corrige a leitura e a verificação de armaduras e mão secundária em `equipment` no Java 1.21.11.

@@ -1,0 +1,4 @@
+execute unless score #mb_state mb matches 0..1 run return run tellraw @s "Ação indisponível nesta fase."
+scoreboard players add #mb_surprise mb 1
+execute if score #mb_surprise mb matches 2 run scoreboard players set #mb_surprise mb 0
+function minecraft_but:config/show

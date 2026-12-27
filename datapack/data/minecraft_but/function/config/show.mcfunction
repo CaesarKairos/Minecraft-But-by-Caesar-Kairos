@@ -1,2 +1,6 @@
 tellraw @s [" prep=", {"score": {"name": "#mb_prep", "objective": "mb"}}, " interval=", {"score": {"name": "#mb_interval", "objective": "mb"}}, " warning=", {"score": {"name": "#mb_warning", "objective": "mb"}}, " border=", {"score": {"name": "#mb_border", "objective": "mb"}}, " initial=", {"score": {"name": "#mb_initial", "objective": "mb"}}, " step=", {"score": {"name": "#mb_step", "objective": "mb"}}, " minimum=", {"score": {"name": "#mb_minimum", "objective": "mb"}}, " pvp=", {"score": {"name": "#mb_pvp", "objective": "mb"}}, " spread=", {"score": {"name": "#mb_spread", "objective": "mb"}}, " sound=", {"score": {"name": "#mb_sound", "objective": "mb"}}, " capacity=", {"score": {"name": "#mb_capacity", "objective": "mb"}}]
 tellraw @s ["Centro: ", {"score": {"name": "#mb_x", "objective": "mb"}}, " / ", {"score": {"name": "#mb_z", "objective": "mb"}}]
+execute if score #mb_surprise mb matches 0 run tellraw @s "Inventory Swap: intervalo fixo."
+execute if score #mb_surprise mb matches 1 run tellraw @s "Inventory Swap: surpresa. Aviso de 5 s. Intervalo e aviso configurados acima valem para o relógio fixo."
+execute if score #mb_surprise mb matches 1 run execute if score #mb_quick mb matches 1 run tellraw @s "Sorteio: 10 a 20 s."
+execute if score #mb_surprise mb matches 1 run execute if score #mb_quick mb matches 0 run tellraw @s "Sorteio: 1 a 5 minutos."

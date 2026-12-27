@@ -1,3 +1,4 @@
-tellraw @a[tag=mb_member] "Prepare-se para a troca!"
-execute if score #mb_mode mb matches 2 run tellraw @a[tag=mb_member] "Feche baús, fornalhas, crafting e inventário. Esvazie o cursor!"
+scoreboard players set #mb_hidden mb 0
+tellraw @a[tag=mb_member] ["Troca em ", {"score": {"name": "#mb_left", "objective": "mb"}}, " s!"]
+execute if score #mb_mode mb matches 2 run tellraw @a[tag=mb_member] "Guarde o item do cursor e feche as telas. Só os 41 slots serão trocados."
 execute if score #mb_sound mb matches 1 run execute as @a[tag=mb_member] at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 0.5

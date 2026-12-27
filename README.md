@@ -1,8 +1,8 @@
 # Minecraft, But... — by Caesar Kairos
 
-**Minecraft Java Edition 1.21.11 · Datapack v0.2.1 · Survival multiplayer**
+**Minecraft Java Edition 1.21.11 · Datapack v0.3.0 · Survival multiplayer**
 
-[Baixar ZIP](https://github.com/CaesarKairos/Minecraft-But/releases/download/v0.2.1/Minecraft-But-by-Caesar-Kairos.zip) · [Versões](https://github.com/CaesarKairos/Minecraft-But/releases)
+[ZIP desta versão](dist/Minecraft-But-by-Caesar-Kairos.zip) · [Versões publicadas](https://github.com/CaesarKairos/Minecraft-But/releases)
 
 Um único datapack reúne **Position Swap** e **Inventory Swap**. O anfitrião escolhe um modo por partida. Os amigos entram por vontade própria e o último participante vivo vence.
 
@@ -42,13 +42,15 @@ A transferência inclui **9 slots da barra rápida, 27 do inventário, 4 de arma
 
 O datapack lê `Inventory` e `equipment`, transfere os itens com seus componentes e confere o resultado. Quantidade, nome, dano, encantamentos e conteúdo de trouxas ou caixas de shulker acompanham o item. Baú do Ender, contêineres do mundo, cursor e grade de fabricação ficam fora da troca.
 
-**Antes de cada troca, feche o inventário, baús, fornalhas e telas de fabricação. Guarde o item do cursor e esvazie a grade de fabricação.** O datapack avisa no chat. O operador deve aguardar todos fecharem as telas antes de usar `swap_now`, que executa a troca imediatamente.
+**A troca é surpresa.** Depois da preparação e a cada rodada, o datapack sorteia um intervalo de 1 a 5 minutos. A barra fica cheia até o aviso de 5 segundos. O operador pode alternar para o relógio fixo com `/function minecraft_but:config/surprise`. A troca manual com `swap_now` é imediata e sorteia o próximo intervalo após o sucesso.
+
+Fechar telas é uma precaução. A troca acontece mesmo com a interface aberta. Um item no cursor ou na grade de fabricação pode ficar com o jogador e voltar ao inventário quando ele fechar a tela. Para evitar essa situação, guarde os itens e feche a interface ao receber o aviso. Itens depositados em baús ficam protegidos da troca. O intervalo surpresa reduz a oportunidade de guardar tudo no último instante, mas permite usar baús durante a partida.
 
 ## Instalação e atualização
 
 Use **Java Edition 1.21.11** com formato de datapack 94.1. A partida exige de 2 a 20 pessoas e permite uma sessão por mundo. O anfitrião precisa de permissão para executar funções. Os demais jogadores usam `/trigger`.
 
-1. Baixe o [ZIP da v0.2.1](https://github.com/CaesarKairos/Minecraft-But/releases/download/v0.2.1/Minecraft-But-by-Caesar-Kairos.zip).
+1. Baixe o [ZIP da v0.3.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
 2. Em um mundo novo, importe o ZIP pela tela de datapacks e habilite-o. Em um mundo existente, faça um backup e copie o ZIP inteiro para `saves/<mundo>/datapacks/`. No servidor vanilla, use `<pasta-do-mundo>/datapacks/`.
 3. Para jogar em LAN, abra o mundo para a rede local. No mundo ou no servidor, execute os comandos abaixo.
 
@@ -84,7 +86,7 @@ Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e
 /function minecraft_but:start
 ```
 
-Com o preset rápido, são 15 segundos de preparação e mais 15 até a primeira troca. Para experimentar o outro modo, encerre com `/function minecraft_but:stop`, selecione o novo modo, abra as inscrições novamente e repita os passos 3 e 4. O preset e o centro continuam selecionados.
+Com o preset rápido, são 15 segundos de preparação. A primeira troca ocorre aos 30 segundos no Position Swap ou entre 25 e 35 segundos no Inventory Swap surpresa. Para experimentar o outro modo, encerre com `/function minecraft_but:stop`, selecione o novo modo, abra as inscrições novamente e repita os passos 3 e 4. O preset e o centro continuam selecionados.
 
 ## Comandos dos jogadores
 
@@ -159,11 +161,12 @@ A configuração vale **para os dois modos**. Altere os valores antes de iniciar
 | `/function minecraft_but:config/border` | Alterna o dano e a redução da borda virtual. |
 | `/function minecraft_but:config/spread` | Alterna a distribuição inicial dos participantes pelo terreno. |
 | `/function minecraft_but:config/sound` | Alterna o som do aviso de troca. |
+| `/function minecraft_but:config/surprise` | Apenas Inventory Swap. Alterna entre sorteio oculto com aviso de 5 s e intervalo fixo com aviso configurável. |
 | `/function minecraft_but:config/set_center` | Usa o X/Z do jogador que executa a função no Overworld. |
 | `/function minecraft_but:config/coordinates {x:120,z:-40}` | Define o centro por coordenadas inteiras. Cada eixo aceita de −29.980.000 a 29.980.000. |
 | `/function minecraft_but:config/set {key:"interval",value:45}` | Altera uma opção numérica. Neste exemplo, o intervalo passa a 45 segundos. |
 
-### Valores dos presets
+### Valores dos presets com relógio fixo
 
 | Preset | Preparação | Intervalo | Primeira troca | Aviso | Diâmetro inicial | Redução por rodada | Diâmetro mínimo |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -171,7 +174,9 @@ A configuração vale **para os dois modos**. Altere os valores antes de iniciar
 | `friends` | 300 s | 60 s | 360 s | 10 s | 256 | 20 | 32 |
 | `quick_test` | 15 s | 15 s | 30 s | 10 s | 128 | 8 | 32 |
 
-Os três presets definem capacidade 20, `pvp=1`, `border=1`, `sound=1` e `spread=0`. Aplicar um preset substitui os ajustes individuais e preserva o centro e o modo. Em opções de ligar e desligar, **1** significa ligado e **0** desligado. Cada chamada alterna o valor.
+Os três presets definem capacidade 20, `pvp=1`, `border=1`, `sound=1`, `spread=0` e `surprise=1`. Aplicar um preset substitui os ajustes individuais e preserva o centro e o modo. Em opções de ligar e desligar, **1** significa ligado e **0** desligado. Cada chamada alterna o valor.
+
+No Inventory Swap com surpresa ligada, `default` e `friends` sorteiam 60 a 300 segundos por rodada. `quick_test` sorteia 10 a 20 segundos. O aviso é sempre de 5 segundos. Os ajustes `interval` e `warning` valem para Position Swap e para Inventory Swap com surpresa desligada.
 
 ### Todos os ajustes numéricos
 
@@ -207,7 +212,7 @@ A borda é um quadrado virtual em torno do centro. O datapack compara os blocos 
 | 5 | Encerramento | O datapack limpa a sessão e retorna ao estado livre. |
 | 6 | Transferência ou recuperação | Estado transitório da rodada. Se persistir, consulte a recuperação antes de continuar. |
 
-O relógio usa 20 ticks por segundo lógico. Com TPS baixo, a espera real aumenta. A primeira troca ocorre após **preparação + intervalo**. O intervalo permanece fixo. A barra superior mostra a contagem regressiva. A barra de ação mostra sobreviventes, rodada e modo. O aviso aparece no tempo configurado, seguido da contagem 3, 2, 1.
+O relógio usa 20 ticks por segundo lógico. Com TPS baixo, a espera real aumenta. A primeira troca ocorre após **preparação + intervalo**. No relógio fixo, a barra superior mostra a contagem regressiva. No modo surpresa, ela só revela o tempo nos últimos 5 segundos. A barra de ação mostra sobreviventes, rodada e modo. O aviso é seguido da contagem 3, 2, 1.
 
 Morte, desconexão, saída voluntária, mudança de dimensão ou perda da condição de participante ativo retiram o jogador da disputa. Mortes durante a preparação também contam. O bloqueio de PvP direto deixa possíveis danos indiretos, armadilhas e ataques de mobs. Após o respawn, o eliminado passa a espectador. Um sobrevivente vence. Se restarem zero, há empate.
 
@@ -242,7 +247,7 @@ O registro identifica a sessão, a rodada e os jogadores por `pN`, onde N é o v
 ## Funções internas
 
 <details>
-<summary>Referência técnica das funções automáticas da v0.2.1</summary>
+<summary>Referência técnica das funções automáticas da v0.3.0</summary>
 
 Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas funções com o contexto da sessão, do jogador ou de uma macro. Para jogar, use os comandos públicos acima. Executar funções internas diretamente pode alterar a partida ou os itens.
 
@@ -252,6 +257,7 @@ Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas 
 | `init` | Cria placares, equipe, barra e configuração inicial. |
 | `tick` | Atualiza a sessão e restaura jogadores de sessões antigas. |
 | `core/exclusions` | Inicializa o placar de exclusões. |
+| `core/surprise_init` | Inicializa a opção de surpresa ao instalar ou atualizar o pack. |
 | `core/lobby` | Processa inscrições e saídas antes do início. |
 | `core/join` | Valida e registra um participante. |
 | `core/restore` | Retira as marcas da sessão e restaura o jogador. |
@@ -265,6 +271,7 @@ Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas 
 | `core/end` | Encerra a sessão e limpa os recursos da partida. |
 | `core/border` | Calcula a distância do centro e aplica dano fora da área. |
 | `core/clock/init` | Inicializa o contador e a barra superior. |
+| `core/clock/interval` | Escolhe o relógio fixo ou o sorteio de intervalo para a rodada. |
 | `core/clock/tick` | Avança um tick lógico. |
 | `core/clock/second` | Atualiza o segundo, os avisos, a borda e a fase. |
 | `core/clock/active` | Inicia o jogo e o primeiro intervalo. |
@@ -287,6 +294,7 @@ Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas 
 | `modes/position_swap/commit` | Busca o destino e registra o sucesso do teleporte. |
 | `modes/position_swap/teleport` | Teleporta o jogador para o destino capturado. |
 | `modes/inventory_swap/save` | Captura inventário e equipamentos. |
+| `modes/inventory_swap/surprise` | Sorteia o intervalo e oculta o tempo até o aviso. |
 | `modes/inventory_swap/prepare` | Cria e verifica o intermediário temporário de itens. |
 | `modes/inventory_swap/commit` | Transfere os 41 slots e confere os dados resultantes. |
 | `config/center` | Confirma o centro escolhido. |

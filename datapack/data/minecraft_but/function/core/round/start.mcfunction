@@ -31,5 +31,4 @@ execute if score #mb_size mb < #mb_minimum mb run scoreboard players operation #
 scoreboard players operation #mb_half mb = #mb_size mb
 scoreboard players operation #mb_half mb /= #mb_two mb
 tellraw @a[tag=mb_member] "Troca concluída."
-scoreboard players operation #mb_left mb = #mb_interval mb
-function minecraft_but:core/clock/init
+function minecraft_but:core/clock/interval
