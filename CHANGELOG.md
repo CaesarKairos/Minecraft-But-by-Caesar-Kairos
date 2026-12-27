@@ -1,3 +1,11 @@
+# 0.6.0
+
+- Random Inventory também aceita grupos opcionais, com tamanho máximo configurável de 3 a 20 jogadores e 20 ticks entre grupos. O último participante recebe seus itens mesmo quando fica sozinho.
+
+- Random Inventory substitui os itens com adesão explícita e sorteios independentes de 1 a 36 pilhas. Catálogo completo com 1.504 IDs, filtro opcional e quantidades configuráveis.
+- Hot Potato sorteia portadores e permite transferir a maldição por proximidade. A expiração elimina os portadores sem destruir blocos.
+- O menu apresenta os cinco modos. O README inclui capturas reais, exemplos de configuração e resultados dos testes.
+
 # 0.5.0
 
 - Random Laws agora tem 50 leis distribuídas em cinco páginas. O catálogo prioriza movimento, combate, distância entre jogadores, inventário e terreno.

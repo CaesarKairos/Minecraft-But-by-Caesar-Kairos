@@ -7,7 +7,8 @@ execute as @a[tag=mb_live] unless dimension minecraft:overworld run scoreboard p
 execute as @a[tag=mb_live] unless entity @s[gamemode=survival,team=mb_game,nbt=!{Health:0.0f}] run scoreboard players set #mb_ok mb 0
 execute if score #mb_ok mb matches 0 run return 0
 execute if score #mb_mode mb matches 3 run return run function minecraft_but:core/round/finish
-execute if score #mb_mode mb matches 2 if score #mb_groups mb matches 1 run return run function minecraft_but:modes/inventory_swap/groups/begin
+execute if score #mb_mode mb matches 5 run return run function minecraft_but:modes/hot_potato/explode
+execute if score #mb_mode mb matches 2..4 if score #mb_groups mb matches 1 run return run function minecraft_but:modes/inventory_swap/groups/begin
 tag @a[tag=mb_live] add mb_batch
 scoreboard players operation #mb_batch_size mb = #mb_count mb
 function minecraft_but:core/round/transfer

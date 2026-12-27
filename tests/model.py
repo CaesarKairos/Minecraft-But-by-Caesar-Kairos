@@ -17,7 +17,41 @@ with zipfile.ZipFile(archive) as pack:
             assert target in functions, (name,target)
     slots = re.findall(r'item replace entity @s (\S+) from entity',functions['modes/inventory_swap/copy'])
     assert len(set(slots)) == len(slots) == 41
-    assert 'v0.5.0' in functions['version']
+    assert 'v0.6.0' in functions['version']
+    for name in ('position_swap','inventory_swap','random_laws','random_inventory','hot_potato'):
+        assert 'setgame/'+name in functions['menu']
+    registry=json.loads(Path('tools/items-1.21.11.json').read_text())
+    assert len(registry)==1504 and 'air' not in registry
+    for profile,expected in [('full',1504),('filtered',1400)]:
+        table=json.loads(pack.read('data/minecraft_but/loot_table/random_inventory/'+profile+'.json'))
+        pool=table['pools'][0]
+        assert pool['rolls']['target']['name']=='#mb_stacks'
+        entries=[]
+        for bucket in pool['entries']:
+            assert bucket.get('weight',1)==1
+            path=bucket['value'].split(':')[1]
+            part=json.loads(pack.read('data/minecraft_but/loot_table/'+path+'.json'))['pools'][0]
+            assert part['rolls']==1 and len(part['entries'])==(32 if profile=='full' else 35)
+            entries.extend(part['entries'])
+        ids=[e['name'].split(':')[1] for e in entries]
+        assert len(set(ids))==len(ids)==expected
+        assert set(ids)<=registry.keys()
+        for item in entries:
+            assert item.get('weight',1)==1
+            assert ('functions' in item)==(registry[item['name'].split(':')[1]]>1)
+        if profile=='filtered':
+            assert not any('command_block' in name or name.endswith('_spawn_egg') for name in ids)
+    assert 'mb_confirm' in functions['core/lobby']
+    assert 'mb_consent' in functions['core/join']
+    assert 'hotbar.0 36' in functions['modes/random_inventory/commit']
+    assert 'tag=mb_curse' in functions['modes/hot_potato/explode']
+    assert 'sort=nearest,limit=1' in functions['modes/hot_potato/near']
+    assert 'mb_cd' in functions['modes/hot_potato/pass']
+    assert '1..36' in functions['config/value/stacks']
+    assert '1..99' in functions['config/value/percent']
+    for file in pack.namelist():
+        if file.endswith('.json'):
+            json.loads(pack.read(file))
     assert '2..500' in functions['config/value/capacity']
     assert 'capacity mb 500' in functions['config/preset/default']
     assert 'spread mb 1' in functions['config/preset/large_event']
@@ -53,6 +87,17 @@ with zipfile.ZipFile(archive) as pack:
     assert '3..20' in functions['config/value/group_size']
     assert 'group_wait mb 20' in functions['modes/inventory_swap/groups/complete']
     assert 'tag=mb_pending' in functions['modes/inventory_swap/groups/select']
+    assert 'mb_mode mb matches 2..4 if score #mb_groups' in functions['core/round/start']
+    assert 'mb_mode mb matches 4 run return run function minecraft_but:modes/random_inventory/round' in functions['core/round/transfer']
+    grouped = functions['modes/inventory_swap/groups/next']
+    for key in ('pending', 'remaining'):
+        assert f'mb_mode mb matches 2 if score #mb_{key} mb matches 1' in grouped
+    random_round = functions['modes/random_inventory/round']
+    for action in ('snapshot', 'commit'):
+        assert f'as @a[tag=mb_live,tag=mb_batch] run function minecraft_but:modes/random_inventory/{action}' in random_round
+    assert '#mb_cost mb *= #mb_batch_size mb' in random_round
+    assert 'groups/complete' in random_round
+    assert 'remove mb_batch' in random_round
     assert 'mb_batch' in functions['core/round/transfer']
     assert 'mb_batching mb matches 1' in functions['swap_now']
     for key in ('consume','place'):
@@ -126,3 +171,10 @@ for sample in range(10000):
         assert selected in active and (len(active)==1 or selected!=previous)
         previous = selected
 print('900 cycles, 2 clock profiles, 8982 group splits, 10000 sampled law sets passed')
+for n in range(2,501):
+    for percent in range(1,100):
+        count=min(n-1,(n*percent+99)//100)
+        assert 1<=count<n
+        if percent==20:
+            assert count==(n+4)//5
+print('49401 carrier counts checked')

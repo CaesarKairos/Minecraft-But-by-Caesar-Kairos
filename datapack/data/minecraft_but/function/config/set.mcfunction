@@ -13,4 +13,9 @@ execute if data storage minecraft_but:meta {key:"capacity"} run return run funct
 execute if data storage minecraft_but:meta {key:"grace"} run return run function minecraft_but:config/value/grace
 execute if data storage minecraft_but:meta {key:"spacing"} run return run function minecraft_but:config/value/spacing
 execute if data storage minecraft_but:meta {key:"group_size"} run return run function minecraft_but:config/value/group_size
+execute if data storage minecraft_but:meta {key:"stacks"} run return run function minecraft_but:config/value/stacks
+execute if data storage minecraft_but:meta {key:"amount"} run return run function minecraft_but:config/value/amount
+execute if data storage minecraft_but:meta {key:"percent"} run return run function minecraft_but:config/value/percent
+execute if data storage minecraft_but:meta {key:"reach"} run return run function minecraft_but:config/value/reach
+execute if data storage minecraft_but:meta {key:"cooldown"} run return run function minecraft_but:config/value/cooldown
 tellraw @s "Chave inválida."

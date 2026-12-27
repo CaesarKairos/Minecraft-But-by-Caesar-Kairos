@@ -1,3 +1,4 @@
+execute if score #mb_mode mb matches 4 run return run function minecraft_but:modes/random_inventory/round
 scoreboard players set #mb_ok mb 1
 execute as @a[tag=mb_live,tag=mb_batch] at @s unless loaded ~ ~ ~ run scoreboard players set #mb_ok mb 0
 execute store result score #mb_limit mb run gamerule minecraft:max_command_sequence_length

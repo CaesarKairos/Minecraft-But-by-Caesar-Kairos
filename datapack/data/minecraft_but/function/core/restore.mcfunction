@@ -9,6 +9,9 @@ tag @s remove mb_lost
 tag @s remove mb_source
 tag @s remove mb_pending
 tag @s remove mb_batch
+tag @s remove mb_curse
+tag @s remove mb_receiver
+tag @s remove mb_consent
 scoreboard players reset @s mb_join
 scoreboard players reset @s mb_leave
 scoreboard players reset @s mb_watch
@@ -20,6 +23,8 @@ scoreboard players reset @s mb_last
 scoreboard players reset @s mb_x
 scoreboard players reset @s mb_z
 scoreboard players reset @s mb_excluded
+scoreboard players reset @s mb_confirm
+scoreboard players reset @s mb_cd
 scoreboard players reset @s mb_jump
 scoreboard players reset @s mb_sprint
 scoreboard players reset @s mb_crouch

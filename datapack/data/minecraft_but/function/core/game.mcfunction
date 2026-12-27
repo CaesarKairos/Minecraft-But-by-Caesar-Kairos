@@ -18,5 +18,6 @@ execute if score #mb_count mb matches ..1 run return run function minecraft_but:
 execute unless score #mb_count mb = #mb_previous_count mb run bossbar set minecraft_but:clock players @a[tag=mb_member]
 scoreboard players operation #mb_previous_count mb = #mb_count mb
 execute if score #mb_state mb matches 4 run return 0
+execute if score #mb_mode mb matches 5 if score #mb_state mb matches 3 run return run function minecraft_but:modes/hot_potato/tick
 execute if score #mb_batching mb matches 1 run return run function minecraft_but:modes/inventory_swap/groups/tick
 function minecraft_but:core/clock/tick

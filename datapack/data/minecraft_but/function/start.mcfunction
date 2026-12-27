@@ -1,4 +1,6 @@
 execute unless score #mb_state mb matches 1 run return run tellraw @s "Ação indisponível nesta fase."
+execute unless score #mb_mode mb matches 1..5 run return 0
+execute if score #mb_mode mb matches 4 if entity @a[tag=mb_member,tag=!mb_consent] run return run tellraw @s "Aguarde a confirmação dos inscritos."
 execute store result score #mb_count mb if entity @a[tag=mb_member]
 execute if score #mb_count mb matches ..1 run return run tellraw @s "São necessários dois inscritos online."
 execute if score #mb_count mb > #mb_capacity mb run return run tellraw @s "Capacidade excedida."
@@ -26,6 +28,7 @@ team modify mb_game friendlyFire false
 team join mb_game @a[tag=mb_member]
 execute as @a[tag=mb_member] run function minecraft_but:core/activate
 scoreboard players operation #mb_previous_count mb = #mb_count mb
+scoreboard players reset @a mb_confirm
 scoreboard players reset @a mb_join
 scoreboard players reset @a mb_leave
 bossbar set minecraft_but:clock players @a[tag=mb_member]

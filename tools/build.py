@@ -1,5 +1,6 @@
 from pathlib import Path
 import json, zipfile
+from catalog import tables
 
 root = Path('datapack')
 ns = 'minecraft_but'
@@ -36,10 +37,12 @@ def call(name):
 def guard(states):
     return f'execute unless score #mb_state mb matches {states} run return run '+say('Ação indisponível nesta fase.')
 
+for profile,table in tables():
+    write(f'data/{ns}/loot_table/random_inventory/{profile}.json',json.dumps(table,separators=(',',':')))
 write('pack.mcmeta',json.dumps(dict(pack=dict(description=title,min_format=[94,1],max_format=[94,1])),ensure_ascii=False))
 for hook in ['load','tick']:
     write(f'data/minecraft/tags/function/{hook}.json',json.dumps(dict(values=[ns+':'+hook])))
-objectives=dict(mb='dummy',mb_join='trigger',mb_leave='trigger',mb_watch='trigger',mb_death='deathCount',mb_quit='minecraft.custom:minecraft.leave_game',mb_id='dummy',mb_session='dummy',mb_last='dummy',mb_x='dummy',mb_z='dummy',mb_excluded='dummy')
+objectives=dict(mb='dummy',mb_join='trigger',mb_leave='trigger',mb_watch='trigger',mb_death='deathCount',mb_quit='minecraft.custom:minecraft.leave_game',mb_id='dummy',mb_session='dummy',mb_last='dummy',mb_x='dummy',mb_z='dummy',mb_excluded='dummy',mb_confirm='trigger',mb_cd='dummy')
 def add(key):
     return f'scoreboard players add #mb_{key} mb 1'
 
@@ -267,7 +270,100 @@ fn(law_path+'ui',op('remaining','grace_ticks'),op('remaining','tps','/'),
 def count(tag):
     return f'execute store result score #mb_count mb if entity @a[tag=mb_{tag}]'
 
-fn('version',say(title+' • v0.5.0 • Java 1.21.11'))
+# Random Inventory uses native loot rolls. A probe verifies the selected
+# table before any player is written. The old stacks are retained on failure.
+ri='modes/random_inventory/'
+notice='A cada rodada, todos os itens que você carrega serão removidos e substituídos por itens aleatórios.'
+fn(ri+'join', 'tag @s add mb_consent',call('core/join'),
+   'execute unless entity @s[tag=mb_member] run tag @s remove mb_consent')
+fn(ri+'round',setv('state',6),setv('ok',1),
+   'data modify storage ~:round record set value {mode:4}',
+   *[f'execute store result storage ~:round record.{k} int 1 run scoreboard players get #mb_{k} mb' for k in ('session','round')],
+   'execute if score #mb_batching mb matches 1 store result storage ~:round record.group int 1 run scoreboard players get #mb_group_number mb',
+   'execute store result score #mb_limit mb run gamerule minecraft:max_command_sequence_length',
+   setv('cost',55),op('cost','batch_size','*'),'scoreboard players add #mb_cost mb 500',
+   'execute if score #mb_cost mb > #mb_limit mb run scoreboard players set #mb_ok mb 0',
+   *[f'execute unless score #mb_{key} mb matches {bounds} run scoreboard players set #mb_ok mb 0' for key,bounds in [('stacks','1..36'),('random_count','0..1'),('amount','1..16'),('filter','0..1')]],
+   'execute if entity @a[tag=mb_live,tag=!mb_consent] run scoreboard players set #mb_ok mb 0',
+   'execute as @a[tag=mb_live] unless score @s mb_session = #mb_session mb run scoreboard players set #mb_ok mb 0',
+   'execute if entity @e[type=item_display,tag=mb_probe] run scoreboard players set #mb_ok mb 0',
+   when('ok','0','return run function ~:core/round/fail'),
+   setv('quantity',1),when('random_count','1',op('quantity','amount')),
+   'execute at @a[tag=mb_live,tag=mb_batch,limit=1] run summon minecraft:item_display ~ ~ ~ {Tags:["mb_probe"],view_range:0f}',
+   'execute unless entity @e[type=item_display,tag=mb_probe,limit=1] run return run function ~:core/round/fail',
+   *[when('filter',str(i),f'loot replace entity @e[type=item_display,tag=mb_probe,limit=1] contents 1 loot ~:random_inventory/{profile}') for i,profile in enumerate(('full','filtered'))],
+   'execute unless data entity @e[type=item_display,tag=mb_probe,limit=1] item.id run scoreboard players set #mb_ok mb 0',
+   'kill @e[type=item_display,tag=mb_probe]',when('ok','0','return run function ~:core/round/fail'),
+   'execute as @a[tag=mb_live,tag=mb_batch] run function ~:modes/random_inventory/snapshot',
+   when('ok','0','return run function ~:core/round/fail'),
+   'data modify storage ~:round record.writing set value 1b',
+   'execute as @a[tag=mb_live,tag=mb_batch] run function ~:modes/random_inventory/commit',
+   when('ok','0','return run function ~:core/round/fail'),
+   'data remove storage ~:round record','data remove storage ~:args id',
+   'title @a[tag=mb_live,tag=mb_batch] title {"text":"NOVOS ITENS!","color":"gold"}',
+   when('sound','1','execute as @a[tag=mb_live,tag=mb_batch] at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.5'),
+   when('batching','1','return run function ~:modes/inventory_swap/groups/complete'),
+   'tag @a[tag=mb_batch] remove mb_batch',call('core/round/finish'))
+fn(ri+'snapshot','execute store result storage ~:args id int 1 run scoreboard players get @s mb_id',
+   'function ~:modes/random_inventory/save with storage ~:args')
+fn(ri+'save','$execute if data storage ~:round record.p$(id) run return run scoreboard players set #mb_ok mb 0',
+   '$data modify storage ~:round record.p$(id).uuid set from entity @s UUID',
+   'function ~:modes/inventory_swap/save with storage ~:args')
+fn(ri+'commit',when('ok','0','return 0'),setv('written',0),
+   *[when('filter',str(i),f'execute store result score #mb_written mb run loot replace entity @s hotbar.0 36 loot ~:random_inventory/{profile}') for i,profile in enumerate(('full','filtered'))],
+   'execute unless score #mb_written mb matches 36 run return run scoreboard players set #mb_ok mb 0',
+   'execute store result score #mb_written mb run data get entity @s Inventory',
+   'execute unless score #mb_written mb = #mb_stacks mb run return run scoreboard players set #mb_ok mb 0',
+   *[f'item replace entity @s {slot} with minecraft:air' for slot in ('armor.feet','armor.legs','armor.chest','armor.head','weapon.offhand')],
+   'execute if items entity @s armor.* * run scoreboard players set #mb_ok mb 0',
+   'execute if items entity @s weapon.offhand * run scoreboard players set #mb_ok mb 0')
+
+hp='modes/hot_potato/'
+cursed='@a[tag=mb_live,tag=mb_curse]'
+fn(hp+'draw',op('carriers','count'),op('carriers','percent','*'),
+   'scoreboard players add #mb_carriers mb 99',setv('hundred',100),op('carriers','hundred','/'),
+   'execute if score #mb_carriers mb >= #mb_count mb run scoreboard players remove #mb_carriers mb 1',
+   'scoreboard players set @a[tag=mb_live] mb_cd 0',setv('scan',0),
+   'execute store result storage ~:args carriers int 1 run scoreboard players get #mb_carriers mb',
+   'execute store result storage ~:args reach int 1 run scoreboard players get #mb_reach mb',
+   'function ~:modes/hot_potato/select with storage ~:args',
+   say(['Hot Potato • Portadores: ',score('carriers'),' | Aproxime-se de alguém para passar a maldição.'],members),
+   'title @a[tag=mb_curse] title {"text":"AMALDIÇOADO","color":"red"}',
+   call(hp+'signal'))
+fn(hp+'select','$tag @a[tag=mb_live,sort=random,limit=$(carriers)] add mb_curse')
+fn(hp+'signal','execute as @a[tag=mb_live,tag=mb_curse] at @s run particle minecraft:flame ~ ~2.25 ~ 0.18 0.12 0.18 0.01 14 normal @a[tag=mb_member,distance=..32]')
+fn(hp+'tick',
+   'execute store result score #mb_carriers mb if entity @a[tag=mb_live,tag=mb_curse]',
+   when('carriers','0','return run function ~:core/round/finish'),
+   'execute if score #mb_carriers mb = #mb_count mb run function ~:modes/hot_potato/disarm',
+   'scoreboard players remove @a[tag=mb_live,scores={mb_cd=1..}] mb_cd 1',
+   add('scan'),when('scan','2..',call(hp+'scan')),call('core/clock/tick'))
+fn(hp+'disarm','tag @r[tag=mb_live,tag=mb_curse] remove mb_curse',
+   'scoreboard players remove #mb_carriers mb 1',say('Todos estavam amaldiçoados. Um portador foi liberado por sorteio.',members),call(hp+'ui'))
+fn(hp+'scan',setv('scan',0),setv('changed',0),
+   'execute as @a[tag=mb_live,tag=mb_curse,scores={mb_cd=0}] at @s run function ~:modes/hot_potato/near with storage ~:args',
+   when('changed','1',call(hp+'ui')),call(hp+'signal'))
+fn(hp+'near','$tag @a[tag=mb_live,tag=!mb_curse,scores={mb_cd=0},distance=..$(reach),sort=nearest,limit=1] add mb_receiver',
+   'execute if entity @a[tag=mb_live,tag=mb_receiver,tag=!mb_curse,scores={mb_cd=0},limit=1] run function ~:modes/hot_potato/pass')
+fn(hp+'pass','tag @s remove mb_curse','tag @a[tag=mb_receiver,limit=1] add mb_curse',
+   'scoreboard players operation @s mb_cd = #mb_cooldown mb','scoreboard players operation @s mb_cd *= #mb_tps mb',
+   'scoreboard players operation @a[tag=mb_receiver] mb_cd = @s mb_cd',
+   'title @s title {"text":"VOCÊ PASSOU!","color":"green"}',
+   'title @a[tag=mb_receiver] title {"text":"AMALDIÇOADO!","color":"red"}',
+   when('sound','1','playsound minecraft:block.note_block.pling master @s ~ ~ ~ 0.6'),
+   when('sound','1','execute as @a[tag=mb_receiver] at @s run playsound minecraft:block.note_block.bass master @s ~ ~ ~ 0.6'),
+   'tag @a[tag=mb_receiver] remove mb_receiver',setv('changed',1))
+fn(hp+'ui',*[f'title @a[tag=mb_live,tag={tag}mb_curse] actionbar '+json.dumps([dict(text=label,color=color),' | Vivos: ',score('count'),' | Rodada: ',score('round'),' | Portadores: ',score('carriers')],ensure_ascii=False)
+   for tag,label,color in [('', 'AMALDIÇOADO — PASSE PARA ALGUÉM','red'),('!','SEGURO','green')]])
+fn(hp+'explode',say('Maldição explodiu!',cursed),
+   'execute as @a[tag=mb_live,tag=mb_curse] at @s run particle minecraft:explosion ~ ~1 ~ 0 0 0 0 1 normal @a[tag=mb_member,distance=..32]',
+   'execute as @a[tag=mb_live,tag=mb_curse] run function ~:modes/hot_potato/eliminate',
+   count('live'),when('count','..1','return run function ~:core/result'),
+   'gamemode spectator @a[tag=mb_lost,gamemode=survival,nbt=!{Health:0.0f}]',call('core/round/finish'))
+fn(hp+'eliminate',say(['Maldição explodiu • ',dict(selector='@s')],members),call('core/lose'))
+fn(hp+'clear',setv('carriers',0),'data remove storage ~:args carriers','data remove storage ~:args reach')
+
+fn('version',say(title+' • v0.6.0 • Java 1.21.11'))
 fn('exclude',guard('1..4'),
    'execute unless entity @s[type=player] run return run '+say('Use /execute as <jogador> run function minecraft_but:exclude'),
    'execute if entity @s[tag=mb_member] run title @s reset',
@@ -281,8 +377,12 @@ fn('include',guard('1..4'),
    'execute unless entity @s[type=player] run return run '+say('Use /execute as <jogador> run function minecraft_but:include'),
    'scoreboard players reset @s mb_excluded',
    say('Exclusão removida. Use /trigger mb_join nas inscrições ou /trigger mb_watch durante o jogo.'))
+fn('core/upgrade6','scoreboard objectives add mb_confirm trigger','scoreboard objectives add mb_cd dummy',
+   *[setv(k,v) for k,v in dict(stacks=9,amount=16,random_count=0,filter=0,percent=20,reach=2,cooldown=3,carriers=0).items()],
+   'data modify storage ~:meta v6 set value 1b')
 fn('load','execute unless data storage ~:meta ready run function ~:init',
    'execute unless data storage ~:meta exclusions run function ~:core/exclusions',
+   'execute unless data storage ~:meta v6 run function ~:core/upgrade6',
    'execute unless data storage ~:meta surprise run function ~:core/surprise_init',
    'execute unless data storage ~:meta laws run function ~:modes/random_laws/init',
    'execute unless data storage ~:meta catalog50 run function ~:modes/random_laws/upgrade',
@@ -291,14 +391,24 @@ fn('load','execute unless data storage ~:meta ready run function ~:init',
    'execute if score #mb_state mb matches 3..4 unless score #mb_alert mb matches 1.. run scoreboard players operation #mb_alert mb = #mb_warning mb',
    when('state','6',say('Recuperação pendente. Consulte o registro minecraft_but:round record.', '@a[tag=mb_live]')))
 fn('core/exclusions','scoreboard objectives add mb_excluded dummy','data modify storage ~:meta exclusions set value 1b')
-fn('init',*[f'scoreboard objectives add {k} {v}' for k,v in objectives.items() if k!='mb_excluded' and k not in stats],'team add mb_game','bossbar add ~:clock "Minecraft, But..."',*[setv(k,v) for k,v in dict(state=0,mode=0,count=0,session=0,x=0,z=0,round=0,elapsed=0,tps=20,two=2,minute=60,neg=-1,center=0).items()],call('config/preset/default'),'data modify storage ~:meta ready set value 1b')
-fn('uninstall',guard('0'),'execute if entity @a[tag=mb_restore] run return run '+say('Aguarde a restauração dos jogadores.'),'bossbar remove ~:clock','team remove mb_game',*[f'scoreboard objectives remove {k}' for k in objectives],'data remove storage ~:meta ready','data remove storage ~:meta mode','data remove storage ~:meta exclusions','data remove storage ~:meta surprise','data remove storage ~:meta laws','data remove storage ~:meta catalog50','data remove storage ~:meta groups','data remove storage ~:meta rule','data remove storage ~:args minutes','data remove storage ~:args seconds',say('Remova o ZIP antes do próximo /reload.'))
-fn('menu',say([dict(text=title,color='gold'),button('Position Swap','setgame/position_swap'),button('Inventory Swap','setgame/inventory_swap'),button('Random Laws','setgame/random_laws')]),call('status'),say([button(a,b) for a,b in [('Inscrições','open'),('Iniciar','start'),('Pausar','pause'),('Retomar','resume'),('Trocar / próxima lei','swap_now'),('Parar','stop'),('Configurar','config/menu'),('Ajuda','help')]]))
+fn('init',*[f'scoreboard objectives add {k} {v}' for k,v in objectives.items() if k not in ('mb_excluded','mb_confirm','mb_cd') and k not in stats],'team add mb_game','bossbar add ~:clock "Minecraft, But..."',*[setv(k,v) for k,v in dict(state=0,mode=0,count=0,session=0,x=0,z=0,round=0,elapsed=0,tps=20,two=2,minute=60,neg=-1,center=0).items()],call('config/preset/default'),'data modify storage ~:meta ready set value 1b')
+fn('uninstall',guard('0'),'execute if entity @a[tag=mb_restore] run return run '+say('Aguarde a restauração dos jogadores.'),'bossbar remove ~:clock','team remove mb_game',*[f'scoreboard objectives remove {k}' for k in objectives],'data remove storage ~:meta v6','data remove storage ~:meta ready','data remove storage ~:meta mode','data remove storage ~:meta exclusions','data remove storage ~:meta surprise','data remove storage ~:meta laws','data remove storage ~:meta catalog50','data remove storage ~:meta groups','data remove storage ~:meta rule','data remove storage ~:args minutes','data remove storage ~:args seconds',say('Remova o ZIP antes do próximo /reload.'))
+modes=['Position Swap','Inventory Swap','Random Laws','Random Inventory','Hot Potato']
+fn('menu',say(dict(text=title,color='gold')),
+   say([button(name,'setgame/'+name.lower().replace(' ','_')) for name in modes[:3]]),
+   say([button(name,'setgame/'+name.lower().replace(' ','_')) for name in modes[3:]]),
+   say(['Modo: ',dict(nbt='mode',storage=ns+':meta'),' | Fase: ',score('state'),' | Jogadores: ',score('count')]),
+   say([button(a,b) for a,b in [('Inscrições','open'),('Iniciar','start'),('Pausar','pause'),('Retomar','resume'),('Parar','stop')]]),
+   say([button('Configurar','config/menu'),button('Status','status'),button('Ajuda','help')]),
+   when('mode','1..4',say([button('Trocar / próxima lei','swap_now')])),
+   when('mode','5',say([button('Explodir maldição e eliminar portadores','swap_now')])))
 fn('status',say(['Modo: ',dict(nbt='mode',storage='minecraft_but:meta'),' | Fase: ',score('state'),' | Jogadores: ',score('count'),' | Rodadas: ',score('round'),' | Diâmetro: ',score('size')]),call('config/show'),'execute if data storage ~:meta rule run '+say(['Lei: ',dict(nbt='rule',storage=ns+':meta')]))
-fn('help',say('Position Swap: posições • Inventory Swap: itens • Random Laws: obedeça à lei. 0 Livre • 1 Inscrições • 2 Preparação • 3 Jogo • 4 Pausa • 5 Encerramento • 6 Recuperação. Use /trigger mb_join, /trigger mb_leave ou /trigger mb_watch. Operador: /execute as <jogador> run function minecraft_but:exclude ou minecraft_but:include.'))
-for index,mode in enumerate(['Position Swap','Inventory Swap','Random Laws'],1):
-    fn('setgame/'+mode.lower().replace(' ','_'),guard('0..1'),call('modes/random_laws/clear'),setv('mode',index),f'data modify storage ~:meta mode set value "{mode}"',say(mode+' selecionado.'))
-config=dict(prep=300,interval=60,warning=10,border=1,initial=1200,step=50,minimum=50,pvp=1,spread=0,sound=1,capacity=500,grace=5,spacing=8,groups=0,group_size=10)
+fn('help',say('Position Swap: posições • Inventory Swap: itens • Random Laws: obedeça à lei. Random Inventory: perde os itens, use /trigger mb_confirm set 1. Hot Potato: passe a maldição. swap_now elimina os portadores. 0 Livre • 1 Inscrições • 2 Preparação • 3 Jogo • 4 Pausa • 5 Encerramento • 6 Recuperação. Use /trigger mb_join, /trigger mb_leave ou /trigger mb_watch. Operador: /execute as <jogador> run function minecraft_but:exclude ou minecraft_but:include.'))
+for index,mode in enumerate(modes,1):
+    fn('setgame/'+mode.lower().replace(' ','_'),guard('0..1'),
+       'execute if score #mb_state mb matches 1 if score #mb_mode mb matches 4 run return run '+say('Encerre as inscrições antes de trocar de modo.'),
+       *([guard('0'),say(notice)] if index==4 else []),call('modes/random_laws/clear'),call(hp+'clear'),setv('mode',index),f'data modify storage ~:meta mode set value "{mode}"',say(mode+' selecionado.'))
+config=dict(prep=300,interval=60,warning=10,border=1,initial=1200,step=50,minimum=50,pvp=1,spread=0,sound=1,capacity=500,grace=5,spacing=8,groups=0,group_size=10,stacks=9,random_count=0,amount=16,filter=0,percent=20,reach=2,cooldown=3)
 # Every group is a self-contained permutation. No inventory snapshot lives
 # across ticks. Pending players are selected only when their turn arrives.
 group_path = 'modes/inventory_swap/groups/'
@@ -308,15 +418,15 @@ fn(group_path+'reset',setv('batching',0),setv('group_wait',0),'tag @a[tag=mb_pen
    'tag @a[tag=mb_batch] remove mb_batch','data remove storage ~:args take')
 fn(group_path+'begin',setv('batching',1),setv('group_number',0),
    'tag @a[tag=mb_live] add mb_pending',
-   'bossbar set ~:clock name "INVENTORY SWAP • TROCAS EM GRUPOS"',
+   'bossbar set ~:clock name [{"nbt":"mode","storage":"minecraft_but:meta"}," • GRUPOS"]',
    'bossbar set ~:clock max 20','bossbar set ~:clock value 20',call(group_path+'next'))
 fn(group_path+'next',
    'execute store result score #mb_pending mb if entity @a[tag=mb_live,tag=mb_pending]',
    when('pending','0','return run function ~:modes/inventory_swap/groups/finish'),
-   when('pending','1','return run function ~:modes/inventory_swap/groups/alone'),
+   'execute if score #mb_mode mb matches 2 if score #mb_pending mb matches 1 run return run function ~:modes/inventory_swap/groups/alone',
    op('take','group_size'),'scoreboard players operation #mb_take mb < #mb_pending mb',
    op('remaining','pending'),op('remaining','take','-'),
-   when('remaining','1','scoreboard players remove #mb_take mb 1'),
+   'execute if score #mb_mode mb matches 2 if score #mb_remaining mb matches 1 run scoreboard players remove #mb_take mb 1',
    'execute store result storage ~:args take int 1 run scoreboard players get #mb_take mb',
    'function ~:modes/inventory_swap/groups/select with storage ~:args',
    'execute store result score #mb_batch_size mb if entity @a[tag=mb_batch,tag=mb_live]',
@@ -327,7 +437,7 @@ fn(group_path+'complete',setv('state',3),'tag @a[tag=mb_batch] remove mb_pending
    'tag @a[tag=mb_batch] remove mb_batch',
    'execute unless entity @a[tag=mb_live,tag=mb_pending] run return run function ~:modes/inventory_swap/groups/finish',
    setv('group_wait',20),'bossbar set ~:clock value 20',
-   'bossbar set ~:clock name '+json.dumps(['Inventory Swap • Grupo ',score('group_number'),' concluído • Próximo em 1 s']))
+   'bossbar set ~:clock name '+json.dumps([dict(nbt='mode',storage=ns+':meta'),' • Grupo ',score('group_number'),' concluído • Próximo em 1 s']))
 fn(group_path+'tick',add('elapsed'),'scoreboard players remove #mb_group_wait mb 1',
    'execute store result bossbar ~:clock value run scoreboard players get #mb_group_wait mb',
    when('group_wait','0','return run function ~:modes/inventory_swap/groups/next'))
@@ -344,24 +454,28 @@ for name,values in [('default',{}),('large_event',dict(initial=6000,step=100,min
 fn('config/show',say([part for k in config for part in [' '+k+'=',score(k)]]),say(['Centro: ',score('x'),' / ',score('z')]),
    when('mode','1',say('Position Swap • referência para eventos: até 300.')),
    when('mode','2',say('Inventory Swap • referência para eventos: até 50.')),
-   when('groups','1',say(['Inventory Swap • grupos de até ',score('group_size'),' • 1 s entre grupos.'])),
+   when('groups','1',say(['Inventários • grupos de até ',score('group_size'),' • 1 s entre grupos.'])),
    when('groups','0',say('Inventory Swap • troca simultânea.')),
    when('mode','3',say('Random Laws • capacidade: até 500.')),
+   when('mode','4',say([notice,' Pilhas: ',score('stacks'),' | Quantidade aleatória: ',score('random_count'),' | Filtro: ',score('filter')])),
+   when('mode','5',say(['Hot Potato • ',score('percent'),'% | Alcance: ',score('reach'),' blocos | Espera: ',score('cooldown'),' s | Portadores: ',score('carriers')])),
    when('surprise','0',say('Inventory Swap: intervalo fixo.')),
    when('surprise','1',say('Inventory Swap: surpresa. Aviso de 5 s. Intervalo e aviso configurados acima valem para o relógio fixo.')),
    when('surprise','1','execute if score #mb_quick mb matches 1 run '+say('Sorteio: 10 a 20 s.')),
    when('surprise','1','execute if score #mb_quick mb matches 0 run '+say('Sorteio: 1 a 5 minutos.')))
-fn('config/menu',call('config/show'),say([button(n,'config/preset/'+n) for n in ['default','friends','quick_test','large_event']]+[button('Centro aqui','config/set_center')]),say([button(k,'config/'+k) for k in ['pvp','border','spread','sound']]+[button('Surpresa de inventário','config/surprise'),button('Troca em grupos','config/groups'),button('Leis','config/laws')]),say('Ajuste números com /function minecraft_but:config/set {key:"interval",value:60}'))
-for k in ['pvp','border','spread','sound','surprise']:
+fn('config/menu',call('config/show'),say([button(n,'config/preset/'+n) for n in ['default','friends','quick_test','large_event']]+[button('Centro aqui','config/set_center')]),say([button(k,'config/'+k) for k in ['pvp','border','spread','sound']]+[button('Surpresa de inventário','config/surprise'),button('Inventários em grupos','config/groups'),button('Leis','config/laws')]),say([button('Quantidades aleatórias','config/random_count'),button('Filtro de itens','config/filter'),button('Random Inventory','config/random_inventory'),button('Hot Potato','config/hot_potato')]),say('Ajuste números com /function minecraft_but:config/set {key:"interval",value:60}'))
+for k in ['pvp','border','spread','sound','surprise','random_count','filter']:
     fn('config/'+k,guard('0..1'),f'scoreboard players add #mb_{k} mb 1',when(k,'2',setv(k,0)),call('config/show'))
+for page,options in [('random_inventory',{'stacks':[1,9,36],'amount':[4,8,16]}),('hot_potato',{'percent':[10,20,50],'reach':[1,2,4],'cooldown':[1,3,5]})]:
+    fn('config/'+page,*[say([key+' ',score(key)]+[dict(text=f' [{v}]',color='aqua',click_event=dict(action='run_command',command='/function '+ns+':config/set {key:"'+key+'",value:'+str(v)+'}')) for v in values]) for key,values in options.items()])
 fn('config/set_center',guard('0..1'),'execute unless dimension minecraft:overworld run return run '+say('Escolha o centro no Overworld.'), 'execute store result score #mb_x mb run data get entity @s Pos[0]','execute store result score #mb_z mb run data get entity @s Pos[2]',call('config/center'))
 fn('config/center',setv('center',1),call('config/show'))
 fn('config/coordinates',guard('0..1'),'scoreboard players reset #mb_cx mb','scoreboard players reset #mb_cz mb','$scoreboard players set #mb_cx mb $(x)','$scoreboard players set #mb_cz mb $(z)',*[f'execute unless score #mb_c{k} mb matches -29980000..29980000 run return run '+say('Centro inválido.') for k in 'xz'],op('x','cx'),op('z','cz'),call('config/center'))
-ranges=dict(prep='1..86400',interval='5..86400',warning='4..86399',initial='32..30000',step='1..30000',minimum='32..30000',capacity='2..500',grace='1..86399',spacing='1..128',group_size='3..20')
+ranges=dict(prep='1..86400',interval='5..86400',warning='4..86399',initial='32..30000',step='1..30000',minimum='32..30000',capacity='2..500',grace='1..86399',spacing='1..128',group_size='3..20',stacks='1..36',amount='1..16',percent='1..99',reach='1..8',cooldown='1..30')
 fn('config/set',guard('0..1'),'scoreboard players reset #mb_candidate mb','$scoreboard players set #mb_candidate mb $(value)','data remove storage ~:meta key','$data modify storage ~:meta key set value "$(key)"',*[f'execute if data storage ~:meta {{key:"{key}"}} run return run function ~:config/value/{key}' for key in ranges],say('Chave inválida.'))
 for key,limits in ranges.items():
     checks=[]
-    for left,cmp,right in [('warning','<','interval'),('grace','<','interval'),('minimum','<=','initial'),('step','<=','initial')]:
+    for left,cmp,right in [('warning','<','interval'),('grace','<','interval'),('cooldown','<','interval'),('minimum','<=','initial'),('step','<=','initial')]:
         if key in (left,right):
             a,b=['candidate' if x==key else x for x in [left,right]]
             checks.append(f'execute unless score #mb_{a} mb {cmp} #mb_{b} mb run return run '+say('Valor incompatível.'))
@@ -370,23 +484,28 @@ for key,limits in ranges.items():
 fn('tick','execute as @a[tag=mb_member] unless score @s mb_session = #mb_session mb run function ~:core/restore',
    'execute if score #mb_state mb matches 0 as @a[tag=mb_member] run function ~:core/restore',
    when('state','1',call('core/lobby')),when('state','2..4',call('core/game')))
-fn('open',guard('0'),'execute if score #mb_mode mb matches 0 run return run '+say('Escolha o modo.'),add('session'),setv('state',1),setv('count',0),say('Inscrições abertas. Use /trigger mb_join.','@a'))
+fn('open',guard('0'),'execute unless score #mb_mode mb matches 1..5 run return run '+say('Escolha o modo.'),add('session'),setv('state',1),setv('count',0),when('mode','4',say(notice+' Para aceitar, use /trigger mb_confirm set 1.','@a')),when('mode','1..3',say('Inscrições abertas. Use /trigger mb_join.','@a')),when('mode','5',say('Inscrições abertas. Use /trigger mb_join.','@a')))
 fn('core/lobby','execute as @a[scores={mb_leave=1},tag=mb_member] run function ~:core/restore',count('member'),
-   'execute as @a[scores={mb_join=1},tag=!mb_member] run function ~:core/join',
+   'execute if score #mb_mode mb matches 4 as @a[scores={mb_confirm=1},tag=!mb_member] run function ~:modes/random_inventory/join',
+   'scoreboard players reset @a[scores={mb_confirm=1..}] mb_confirm','scoreboard players reset @a[scores={mb_confirm=..-1}] mb_confirm',
+   'execute if score #mb_mode mb matches 4 as @a[tag=!mb_member] unless score @s mb_excluded = #mb_session mb run scoreboard players enable @s mb_confirm',
+   'execute unless score #mb_mode mb matches 4 as @a[scores={mb_join=1},tag=!mb_member] run function ~:core/join',
    'scoreboard players reset @a[scores={mb_join=..-1}] mb_join','scoreboard players reset @a[scores={mb_join=1..}] mb_join','scoreboard players reset @a[scores={mb_leave=..-1}] mb_leave','scoreboard players reset @a[scores={mb_leave=1..}] mb_leave',
-   'execute as @a[tag=!mb_member] unless score @s mb_excluded = #mb_session mb unless score @s mb_join matches 0 run scoreboard players enable @s mb_join','scoreboard players enable @a[tag=mb_member] mb_leave')
+   'execute unless score #mb_mode mb matches 4 as @a[tag=!mb_member] unless score @s mb_excluded = #mb_session mb unless score @s mb_join matches 0 run scoreboard players enable @s mb_join','scoreboard players enable @a[tag=mb_member] mb_leave')
 fn('admin/add',guard('1'),call('core/join'))
 fn('admin/remove',guard('1'),'execute if entity @s[tag=mb_member] run function ~:core/restore',count('member'))
-fn('core/join','execute if score @s mb_excluded = #mb_session mb run return run '+say('Você está excluído desta partida.'),
+fn('core/join','execute if score #mb_mode mb matches 4 unless entity @s[tag=mb_consent] run return run '+say(notice+' Use /trigger mb_confirm set 1.'),
+   'execute if score @s mb_excluded = #mb_session mb run return run '+say('Você está excluído desta partida.'),
    'execute unless entity '+eligible+' run return run '+say('Entre em Survival, vivo e sem equipe.'),
    'execute unless dimension minecraft:overworld run return run '+say('Entre no Overworld.'),
    'execute if entity @s[tag=mb_member] run return 0',
    'execute if score #mb_count mb >= #mb_capacity mb run return run '+say('Partida cheia.'),
    'tag @s add mb_member','scoreboard players operation @s mb_session = #mb_session mb',add('count'),say('Inscrição confirmada.'))
 fn('core/restore','execute if entity @s[tag=mb_restore,gamemode=spectator] run gamemode survival @s','execute if entity @s[team=mb_game] run team leave @s',
-   *[f'tag @s remove mb_{tag}' for tag in ['member','live','restore','pool','watch','lost','source','pending','batch']],
+   *[f'tag @s remove mb_{tag}' for tag in ['member','live','restore','pool','watch','lost','source','pending','batch','curse','receiver','consent']],
    *[f'scoreboard players reset @s {key}' for key in objectives if key!='mb'])
-fn('start',guard('1'),count('member'),when('count','..1','return run '+say('São necessários dois inscritos online.')),
+fn('start',guard('1'),'execute unless score #mb_mode mb matches 1..5 run return 0',
+   'execute if score #mb_mode mb matches 4 if entity @a[tag=mb_member,tag=!mb_consent] run return run '+say('Aguarde a confirmação dos inscritos.'),count('member'),when('count','..1','return run '+say('São necessários dois inscritos online.')),
    'execute if score #mb_count mb > #mb_capacity mb run return run '+say('Capacidade excedida.'),
    setv('ok',1),'execute as @a[tag=mb_member] unless entity '+eligible+' run scoreboard players set #mb_ok mb 0',when('ok','0','return run '+say('Todos precisam estar vivos, em Survival e sem equipe.')),
    'execute as @a[tag=mb_member] unless dimension minecraft:overworld run scoreboard players set #mb_ok mb 0',when('ok','0','return run '+say('Todos precisam estar no Overworld.')),
@@ -398,7 +517,7 @@ fn('start',guard('1'),count('member'),when('count','..1','return run '+say('São
    setv('state',2),'title @a[tag=mb_member] times 0 15 5',setv('round',0),setv('elapsed',0),setv('id',0),
    'team modify mb_game friendlyFire false','team join mb_game @a[tag=mb_member]',
    'execute as @a[tag=mb_member] run function ~:core/activate',op('previous_count','count'),
-   'scoreboard players reset @a mb_join','scoreboard players reset @a mb_leave',
+   'scoreboard players reset @a mb_confirm','scoreboard players reset @a mb_join','scoreboard players reset @a mb_leave',
    'bossbar set ~:clock players @a[tag=mb_member]',setv('hidden',0),op('left','prep'),call('core/clock/init'),say('Preparação iniciada.',members))
 fn('core/spread',*[f'execute store result storage ~:args {k} int 1 run scoreboard players get #mb_{k} mb' for k in ['x','z','half','spacing']],
    'execute store success score #mb_ok mb run function ~:core/spread_at with storage ~:args')
@@ -415,12 +534,12 @@ fn('core/game','execute as @a[tag=mb_live] if score @s mb_quit matches 1.. run f
    'execute if score #mb_state mb matches 3 if score #mb_mode mb matches 3 if score #mb_grace_ticks mb matches 0 run function ~:modes/random_laws/check',
    'gamemode spectator @a[tag=mb_lost,gamemode=survival,nbt=!{Health:0.0f}]',
    count('live'),when('count','..1','return run function ~:core/result'),
-   'execute unless score #mb_count mb = #mb_previous_count mb run bossbar set ~:clock players @a[tag=mb_member]',op('previous_count','count'),when('state','4','return 0'),when('batching','1','return run function ~:modes/inventory_swap/groups/tick'),call('core/clock/tick'))
+   'execute unless score #mb_count mb = #mb_previous_count mb run bossbar set ~:clock players @a[tag=mb_member]',op('previous_count','count'),when('state','4','return 0'),'execute if score #mb_mode mb matches 5 if score #mb_state mb matches 3 run return run function ~:modes/hot_potato/tick',when('batching','1','return run function ~:modes/inventory_swap/groups/tick'),call('core/clock/tick'))
 fn('core/watch','tag @s add mb_member','tag @s add mb_restore','tag @s add mb_watch','bossbar set ~:clock players @a[tag=mb_member]','scoreboard players operation @s mb_session = #mb_session mb','gamemode spectator @s')
-fn('core/lose','tag @s remove mb_live','tag @s add mb_lost',say(['Eliminado: ',dict(selector='@s')],members))
+fn('core/lose','tag @s remove mb_curse','tag @s remove mb_receiver','scoreboard players reset @s mb_cd','tag @s remove mb_live','tag @s add mb_lost',say(['Eliminado: ',dict(selector='@s')],members))
 fn('core/result',when('count','0',say('Empate.',members)),when('count','1',say(['Vitória de ',dict(selector=live)],members)),say(['Duração em ticks: ',score('elapsed'),' | Rodadas: ',score('round')],members),call('core/end'))
 fn('stop',guard('1..4'),call('core/end'))
-fn('core/end',setv('state',5),'bossbar set ~:clock players','title @a[tag=mb_member] reset','execute as @a[tag=mb_member] run function ~:core/restore',call('modes/random_laws/clear'),call(group_path+'reset'),'team empty mb_game','scoreboard players reset @a mb_join','scoreboard players reset @a mb_watch','scoreboard players reset @a mb_leave',add('session'),setv('count',0),setv('state',0))
+fn('core/end',setv('state',5),'bossbar set ~:clock players','title @a[tag=mb_member] reset','title @a[tag=mb_member] actionbar ""','execute as @a[tag=mb_member] run function ~:core/restore',call('modes/random_laws/clear'),call(group_path+'reset'),call(hp+'clear'),'team empty mb_game','scoreboard players reset @a mb_confirm','scoreboard players reset @a mb_join','scoreboard players reset @a mb_watch','scoreboard players reset @a mb_leave',add('session'),setv('count',0),setv('state',0))
 fn('pause',guard('2..3'),op('previous','state'),setv('state',4),'bossbar set ~:clock name "PAUSA"')
 fn('resume',guard('4'),op('state','previous'),'execute if score #mb_mode mb matches 3 if score #mb_state mb matches 3 run function ~:modes/random_laws/baseline',call('core/clock/ui'))
 fn('swap_now',guard('3'),when('batching','1','return run '+say('Aguarde o fim dos grupos.')),'execute if score #mb_mode mb matches 3 if score #mb_grace_ticks mb matches 0 run function ~:modes/random_laws/check',call('core/round/start'))
@@ -446,19 +565,21 @@ fn('core/clock/second',op('left','ticks'),op('left','tps','/'),
 
    when('state','3','execute if score #mb_left mb matches 1..3 run title @a[tag=mb_member] title {"score":{"name":"#mb_left","objective":"mb"}}'),
    when('border','1','execute as @a[tag=mb_live] run function ~:core/border'),call('core/clock/ui'))
-fn('core/clock/active',setv('state',3),when('pvp','1','team modify mb_game friendlyFire true'),when('mode','3',call('modes/random_laws/draw')),call('core/clock/interval'))
-fn('core/clock/warn',setv('hidden',0),when('mode','3',say(['Nova lei em ',score('left'),' s!'],members)),when('mode','1..2',say(['Troca em ',score('left'),' s!'],members)),when('mode','2',say('Guarde o item do cursor e feche as telas. Só os 41 slots serão trocados.',members)),when('sound','1','execute as @a[tag=mb_member] at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 0.5'))
+fn('core/clock/active',setv('state',3),when('pvp','1','team modify mb_game friendlyFire true'),when('mode','3',call('modes/random_laws/draw')),when('mode','5',call(hp+'draw')),call('core/clock/interval'))
+fn('core/clock/warn',setv('hidden',0),when('mode','3',say(['Nova lei em ',score('left'),' s!'],members)),when('mode','1..2',say(['Troca em ',score('left'),' s!'],members)),when('mode','4',say(['Substituição em ',score('left'),' s! Feche as telas. Seus itens serão removidos.'],members)),when('mode','5',say(['Maldição explode em ',score('left'),' s!'],members)),when('mode','2',say('Guarde o item do cursor e feche as telas. Só os 41 slots serão trocados.',members)),when('sound','1','execute as @a[tag=mb_member] at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 0.5'))
 fn('core/clock/ui','title @a[tag=mb_member] actionbar '+json.dumps(['Vivos: ',score('count'),' | Rodada: ',score('round'),' | ',dict(nbt='mode',storage=ns+':meta')]),
-   when('batching','1','return run bossbar set ~:clock name "INVENTORY SWAP • TROCAS EM GRUPOS"'),
+   'execute if score #mb_mode mb matches 5 if score #mb_state mb matches 3 run function ~:modes/hot_potato/ui',
+   when('batching','1','return run bossbar set ~:clock name [{"nbt":"mode","storage":"minecraft_but:meta"}," • GRUPOS"]'),
    when('hidden','1','return run bossbar set ~:clock name "INVENTORY SWAP • TROCA SURPRESA"'),
    'execute if score #mb_state mb matches 3 if score #mb_mode mb matches 3 run return run function ~:modes/random_laws/ui',
    op('minutes','left'),op('minutes','minute','/'),op('seconds','left'),op('seconds','minute','%'),
    *[f'execute store result storage ~:args {k} int 1 run scoreboard players get #mb_{k} mb' for k in ['minutes','seconds']],
    *[when(k,'..9',f'function ~:core/clock/pad_{k} with storage ~:args') for k in ['minutes','seconds']],
-   when('state','2','function ~:core/clock/prep with storage ~:args'),when('state','3','function ~:core/clock/run with storage ~:args'))
+   when('state','2','function ~:core/clock/prep with storage ~:args'),'execute if score #mb_state mb matches 3 if score #mb_mode mb matches 5 run return run function ~:core/clock/potato with storage ~:args',
+   when('state','3','function ~:core/clock/run with storage ~:args'))
 for k in ['minutes','seconds']:
     fn('core/clock/pad_'+k,f'$data modify storage ~:args {k} set value "0$({k})"')
-for k,label in [('prep','PREPARAÇÃO'),('run','PRÓXIMA TROCA EM')]:
+for k,label in [('prep','PREPARAÇÃO'),('run','PRÓXIMA TROCA EM'),('potato','MALDIÇÃO EXPLODE EM')]:
     fn('core/clock/'+k,f'$bossbar set ~:clock name "{label} $(minutes):$(seconds)"')
 fn('core/distance',*[line for k,i in [('x',0),('z',2)] for line in [f'execute store result score @s mb_{k} run data get entity @s Pos[{i}]',f'scoreboard players operation @s mb_{k} -= #mb_{k} mb',f'execute if score @s mb_{k} matches ..-1 run scoreboard players operation @s mb_{k} *= #mb_neg mb']],
    'execute if score @s mb_z > @s mb_x run scoreboard players operation @s mb_x = @s mb_z')
@@ -471,9 +592,12 @@ fn('core/round/start',count('live'),when('count','..1','return run function ~:co
    setv('ok',1),'execute as @a[tag=mb_live] unless dimension minecraft:overworld run scoreboard players set #mb_ok mb 0',
    'execute as @a[tag=mb_live] unless entity @s[gamemode=survival,team=mb_game,nbt=!{Health:0.0f}] run scoreboard players set #mb_ok mb 0',when('ok','0','return 0'),
    when('mode','3','return run function ~:core/round/finish'),
-   'execute if score #mb_mode mb matches 2 if score #mb_groups mb matches 1 run return run function ~:modes/inventory_swap/groups/begin',
+   when('mode','5','return run function ~:modes/hot_potato/explode'),
+   'execute if score #mb_mode mb matches 2..4 if score #mb_groups mb matches 1 run return run function ~:modes/inventory_swap/groups/begin',
    'tag @a[tag=mb_live] add mb_batch',op('batch_size','count'),call('core/round/transfer'))
-fn('core/round/transfer',setv('ok',1),
+fn('core/round/transfer',
+   when('mode','4','return run function ~:modes/random_inventory/round'),
+   setv('ok',1),
    'execute as @a[tag=mb_live,tag=mb_batch] at @s unless loaded ~ ~ ~ run scoreboard players set #mb_ok mb 0',
    'execute store result score #mb_limit mb run gamerule minecraft:max_command_sequence_length',
    setv('cost',44),when('mode','2',setv('cost',110)),op('cost','batch_size','*'),
@@ -501,7 +625,7 @@ fn('core/round/transfer',setv('ok',1),
    'tag @a[tag=mb_batch] remove mb_batch',call('core/round/finish'))
 fn('core/round/finish',setv('state',3),add('round'),when('border','1',op('size','step','-')),
    'execute if score #mb_size mb < #mb_minimum mb run '+op('size','minimum'),op('half','size'),op('half','two','/'),
-   when('mode','1..2',say('Troca concluída.',members)),when('mode','3',call('modes/random_laws/draw')),call('core/clock/interval'))
+   when('mode','1..2',say('Troca concluída.',members)),when('mode','3',call('modes/random_laws/draw')),when('mode','5',call(hp+'draw')),call('core/clock/interval'))
 for name in ('head','next','link','advance'):
     (root / f'data/{ns}/function/core/round/{name}.mcfunction').unlink(missing_ok=True)
 fn('core/round/pair',add('order'),'scoreboard players operation @s mb_order = #mb_order mb',

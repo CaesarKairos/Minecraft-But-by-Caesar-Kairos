@@ -1,26 +1,28 @@
 # Minecraft, But... — by Caesar Kairos
 
-**Minecraft Java Edition 1.21.11 · Datapack v0.5.0 · Survival multiplayer**
+**Minecraft Java Edition 1.21.11 · Datapack v0.6.0 · Survival multiplayer**
 
 [**Baixar o datapack (.zip)**](dist/Minecraft-But-by-Caesar-Kairos.zip) · [Como jogar](#comece-em-três-passos) · [Comandos](#comandos-do-operador) · [Versões publicadas](https://github.com/CaesarKairos/Minecraft-But-by-Caesar-Kairos/releases)
 
-**Um datapack, três desafios, sem mods no cliente.** O último sobrevivente vence. Em Random Laws, se a lei sorteada for **Não pule**, você tem cinco segundos para se adaptar. Depois, um único salto elimina você.
+**Um datapack, cinco desafios, sem mods no cliente.** O último sobrevivente vence. Em Random Laws, se a lei sorteada for **Não pule**, você tem cinco segundos para se adaptar. Depois, um único salto elimina você.
 
 [![Random Laws anuncia a lei Não pule no centro da tela. A barra superior marca cinco segundos de tolerância.](assets/screenshots/17-lei-anuncio.png)](assets/screenshots/17-lei-anuncio.png)
 
-*Capturas da v0.5.0 no Minecraft Java 1.21.11, com um jogador local e um participante simulado. Clique nas imagens para ampliá-las.*
+*Capturas das versões 0.5.0 e 0.6.0 no Minecraft Java 1.21.11, com um jogador local e um participante simulado. Clique nas imagens para ampliá-las.*
 
-| Modo | Desafio | Você mantém |
+| Modo | Comando de seleção | Desafio |
 | --- | --- | --- |
-| [**Position Swap**](#position-swap) | Troque de posição e orientação com outro jogador. | Inventário e equipamentos |
-| [**Inventory Swap**](#inventory-swap) | Receba os 41 slots de outro jogador. | Posição e orientação |
-| [**Random Laws**](#random-laws) | Obedeça à lei sorteada. Uma infração após a tolerância elimina você. | Posição, orientação e itens |
+| [Position Swap](#position-swap) | `/function minecraft_but:setgame/position_swap` | Troque de posição e orientação. |
+| [Inventory Swap](#inventory-swap) | `/function minecraft_but:setgame/inventory_swap` | Receba os 41 slots de outro jogador. |
+| [Random Laws](#random-laws) | `/function minecraft_but:setgame/random_laws` | Obedeça a uma das 50 leis. |
+| [Random Inventory](#random-inventory) | `/function minecraft_but:setgame/random_inventory` | Perca seus itens e receba novas pilhas sorteadas. |
+| [Hot Potato](#hot-potato) | `/function minecraft_but:setgame/hot_potato` | Passe a maldição antes que o tempo acabe. |
 
 ## Comece em três passos
 
 1. Baixe o [ZIP](dist/Minecraft-But-by-Caesar-Kairos.zip) e coloque-o inteiro em `saves/<mundo>/datapacks/` ou `<pasta-do-mundo>/datapacks/` no servidor.
 2. Com permissão de operador, execute `/reload` e `/function minecraft_but:menu`. Escolha um modo, selecione **quick_test** em Configurar e abra as inscrições.
-3. Cada participante usa `/trigger mb_join set 1`. Com pelo menos dois inscritos, o anfitrião executa `/function minecraft_but:start`.
+3. Cada participante usa `/trigger mb_join set 1`. No **Random Inventory**, use `/trigger mb_confirm set 1` para aceitar a perda dos itens. Com pelo menos dois inscritos, o anfitrião executa `/function minecraft_but:start`.
 
 Você pode instalar e consultar o menu sozinho. Para jogar, use LAN ou servidor Java vanilla. A capacidade configurável é **2 a 500**. Consulte os [requisitos e medições](#requisitos-e-medições) antes de organizar um evento.
 
@@ -31,7 +33,7 @@ Você pode instalar e consultar o menu sozinho. Para jogar, use LAN ou servidor 
 
 | Seleção do desafio | Configuração e presets |
 | --- | --- |
-| [![Menu principal com os três modos e os controles de partida](assets/screenshots/01-menu.png)](assets/screenshots/01-menu.png) | [![Menu com presets, borda, relógio surpresa e troca em grupos](assets/screenshots/02-config.png)](assets/screenshots/02-config.png) |
+| [![Menu principal com os cinco modos e os controles de partida](assets/screenshots/menu-v060.png)](assets/screenshots/menu-v060.png) | [![Menu com presets, borda, relógio surpresa e troca em grupos](assets/screenshots/config-v060.png)](assets/screenshots/config-v060.png) |
 
 </details>
 
@@ -53,7 +55,7 @@ Você pode instalar e consultar o menu sozinho. Para jogar, use LAN ou servidor 
 
 Java Edition **1.21.11**, formato **94.1**. A hospedagem precisa comportar os jogadores e os espectadores. O limite `max-players` do servidor é independente da capacidade do datapack.
 
-O servidor de testes vanilla, com Java 21, Windows 11, Core i3-1215U e 16 GB de RAM, executou os três modos com até 500 instâncias simuladas de jogador. As medições abaixo são da série de funções da v0.4.0, sem clientes conectados. Foram duas rodadas por modo de troca e um avanço de lei. **Não há homologação para 500 conexões reais.**
+O servidor de testes vanilla, com Java 21, Windows 11, Core i3-1215U e 16 GB de RAM, executou os três modos originais com até 500 instâncias simuladas de jogador. As medições abaixo são da série de funções da v0.4.0, sem clientes conectados. Foram duas rodadas por modo de troca e um avanço de lei. **Não há homologação para 500 conexões reais.**
 
 | Modo | Unidades da cadeia em 500 | Maior duração observada de uma rodada em 500 |
 | --- | ---: | ---: |
@@ -62,6 +64,8 @@ O servidor de testes vanilla, com Java 21, Windows 11, Core i3-1215U e 16 GB de 
 | Random Laws, avanço de lei | 674 | 32 ms |
 
 Em outra execução, a troca de inventários levou até 14,96 s. Na série final, a lei de movimento atingiu 62 ms em um tick de fiscalização, acima dos 50 ms disponíveis a 20 TPS. Uma rodada com muitos jogadores pode suspender o processamento do servidor por vários segundos. No formato simultâneo, o Inventory Swap mantém a transferência no mesmo tick para evitar interações com inventários parcialmente alterados. Antes de um evento, teste seu mapa, hospedagem e número de jogadores. O limite padrão de comandos observado foi 65.536.
+
+Na v0.6.0, o teste de 500 jogadores simulados mediu 4,32 s para 9 pilhas e 7,61 s para 36 pilhas no Random Inventory simultâneo. Em outro ensaio com 36 pilhas e grupos de 10, o grupo mais lento levou 1,40 s. O Hot Potato registrou 135 ms no tick de 100 transferências simultâneas e 369 ms no encerramento da rodada. A capacidade é configurável de 2 a 500. Esses tempos excedem os 50 ms de um tick a 20 TPS. Teste com o seu servidor antes de um evento.
 
 ## Qual modo escolher
 
@@ -100,15 +104,19 @@ O datapack lê `Inventory` e `equipment`, transfere os itens com seus componente
 
 Fechar telas é uma precaução. A troca acontece mesmo com a interface aberta. Um item no cursor ou na grade de fabricação pode ficar com o jogador e voltar ao inventário quando ele fechar a tela. Para evitar essa situação, guarde os itens e feche a interface ao receber o aviso. Itens depositados em baús ficam protegidos da troca. O intervalo surpresa reduz a oportunidade de guardar tudo no último instante, mas permite usar baús durante a partida.
 
-### Inventory Swap por grupos (opcional)
+### Inventory Swap e Random Inventory por grupos (opcional)
 
 A troca simultânea é o padrão. Para alternar entre os dois formatos, use `/function minecraft_but:config/groups` antes do início. Para escolher o tamanho máximo do grupo, use `/function minecraft_but:config/set {key:"group_size",value:10}` com valores de 3 a 20. Aplique o preset antes de habilitar a opção.
 
-Cada grupo é sorteado entre os sobreviventes que ainda aguardam. A primeira troca acontece imediatamente e as demais a cada 20 ticks. O jogo ajusta o tamanho para evitar um grupo de uma pessoa. Se uma saída deixar alguém sozinho, o inventário dessa pessoa é preservado. Cada grupo troca os 41 slots no mesmo tick, usando os itens que possui naquele momento. Por isso, quem espera pode movimentar itens, inclusive guardá-los em baús.
+O primeiro grupo é sorteado imediatamente. A cada 20 ticks, o jogo sorteia outro grupo entre os sobreviventes que ainda aguardam. A operação usa os itens presentes naquele momento. Quem espera pode movimentar itens, inclusive guardá-los em baús.
+
+No **Inventory Swap**, cada grupo troca os 41 slots no mesmo tick. O jogo ajusta o tamanho para evitar um grupo de uma pessoa. Se uma saída deixar alguém sozinho, o inventário dessa pessoa é preservado.
+
+No **Random Inventory**, cada participante recebe seus próprios itens sorteados quando chega sua vez. Com 21 jogadores e tamanho 10, os grupos têm 10, 10 e 1 pessoa. O último jogador também recebe itens. A confirmação individual continua obrigatória.
 
 O relógio até a próxima rodada recomeça após o último grupo. A borda diminui uma vez. A pausa congela a espera e `swap_now` fica bloqueado durante a sequência. Parar a partida conserva as trocas já concluídas.
 
-No teste da v0.5.0 com 500 jogadores simulados e inventários cheios, a maior pausa por grupo foi de 1.064 ms com grupos de 5, 308 ms com grupos de 10 e 400 ms com grupos de 20. Por isso, a opção começa com grupos de 10. Com 500 pessoas, o último grupo começa 49 segundos lógicos depois do primeiro. Os tempos variam com o servidor.
+No teste de Inventory Swap da v0.5.0 com 500 jogadores simulados e inventários cheios, a maior pausa por grupo foi de 1.064 ms com grupos de 5, 308 ms com grupos de 10 e 400 ms com grupos de 20. Por isso, a opção começa com grupos de 10. Com 500 pessoas, o último grupo começa 49 segundos lógicos depois do primeiro. Os tempos variam com o servidor.
 
 ### Random Laws
 
@@ -177,11 +185,52 @@ As condições são verificadas a cada tick após a tolerância. Ações registr
 | 49 | Sem teto baixo | Bloco a dois metros acima dos pés. |
 | 50 | Fique sob um bloco | Ar a dois metros acima dos pés. |
 
+### Random Inventory
+
+| Aviso de substituição | Nove pilhas sorteadas |
+| --- | --- |
+| [![Espada, maçãs e madeira na barra, escudo e aviso de cinco segundos](assets/screenshots/random-inventory-warning.png)](assets/screenshots/random-inventory-warning.png) | [![Novos itens na mesma posição, com flores silvestres na mão e nove slots preenchidos](assets/screenshots/random-inventory-result.png)](assets/screenshots/random-inventory-result.png) |
+
+[Ver os slots após a rodada](assets/screenshots/random-inventory-slots.png). A captura mostra um sorteio real do cliente local. Cada pessoa recebe sua própria seleção, com possibilidade de repetição.
+
+**Os itens originais são removidos.** Use um mundo novo ou faça backup. Cada participante deve aceitar com `/trigger mb_confirm set 1`. O comando administrativo `admin/add` não substitui essa confirmação. Para mudar de modo, encerre as inscrições com `stop` e abra outra sessão.
+
+Depois da preparação, o primeiro intervalo completo começa. No padrão, a primeira substituição acontece aos 360 segundos. O jogo ocupa de 1 a 36 slots, começando pela barra rápida. O padrão é **9 pilhas de uma unidade**. A armadura, a mão secundária e os demais slots ficam vazios. Posição, vida, fome, XP, efeitos e slot selecionado são preservados. Itens guardados em baús, no baú do Ender ou descartados no mundo ficam fora da substituição. O cursor e a grade de fabricação também ficam fora. Feche as telas antes da troca para evitar cliques concorrentes. Parar a partida não recupera os itens antigos.
+
+O registro de itens da versão 1.21.11 contém 1.505 entradas. O datapack exclui apenas `minecraft:air`, a única pilha vazia. O catálogo completo tem **1.504 IDs** com a mesma probabilidade por sorteio. O filtro opcional reduz o total para **1.400** e exclui ovos de criaturas e itens técnicos como barreiras, blocos de comando e blocos de estrutura. A lista está em [tools/catalog.py](tools/catalog.py). O filtro não garante que um item seja obtível em Survival. A posse de um bloco de comando não concede permissões de operador.
+
+```mcfunction
+/function minecraft_but:config/set {key:"stacks",value:18}
+/function minecraft_but:config/random_count
+/function minecraft_but:config/set {key:"amount",value:8}
+/function minecraft_but:config/filter
+```
+
+Os dois comandos sem argumentos alternam suas opções. Com quantidade aleatória ligada, cada pilha recebe de 1 ao limite escolhido, respeitando o máximo do item. A substituição usa `/loot replace` em todos os slots principais após validar a tabela e registrar o inventário de cada participante. Uma falha interrompe a rodada e preserva o registro para inspeção.
+
+### Hot Potato
+
+| Portador | Transferência | Eliminação |
+| --- | --- | --- |
+| [![Aviso de portador e cronômetro do Hot Potato](assets/screenshots/hot-potato-carrier.png)](assets/screenshots/hot-potato-carrier.png) | [![Você passou, com chamas acima do novo portador](assets/screenshots/hot-potato-transfer.png)](assets/screenshots/hot-potato-transfer.png) | [![Efeito visual e chat com eliminação de Visitante e vitória de Captura](assets/screenshots/hot-potato-elimination.png)](assets/screenshots/hot-potato-elimination.png) |
+
+A primeira rodada começa ao fim da preparação. O jogo sorteia **20% dos vivos**, arredondando para cima e mantendo pelo menos uma pessoa livre. Em dupla, há um portador. Com 500 vivos, são 100. As [partículas de fogo](assets/screenshots/hot-potato-signal.png) identificam o portador. A barra mostra o tempo restante e o aviso individual indica quem está seguro.
+
+A cada dois ticks, um portador sem espera passa a maldição ao sobrevivente elegível mais próximo em até **2 blocos**. A distância é tridimensional e paredes podem permitir a passagem. Os dois envolvidos ficam bloqueados por **3 segundos**. A pausa congela essa espera. A maldição não é um item e a explosão é visual, sem destruir blocos.
+
+**`swap_now` elimina os portadores imediatamente.** Ao zerar o relógio, todos os portadores são eliminados antes de decidir o resultado. Com dois ou mais sobreviventes, a borda diminui e começa outro sorteio. Se todos os portadores saírem, a rodada termina sem outra eliminação. Se todos os sobreviventes estiverem amaldiçoados, o jogo libera um deles por sorteio.
+
+```mcfunction
+/function minecraft_but:config/set {key:"percent",value:20}
+/function minecraft_but:config/set {key:"reach",value:2}
+/function minecraft_but:config/set {key:"cooldown",value:3}
+```
+
 ## Instalação e atualização
 
 Use **Java Edition 1.21.11** com formato de datapack 94.1. A partida exige de 2 a 500 pessoas e permite uma sessão por mundo. O anfitrião precisa de permissão para executar funções. Os demais jogadores usam `/trigger`.
 
-1. Baixe o [ZIP da v0.5.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
+1. Baixe o [ZIP da v0.6.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
 2. Em um mundo novo, importe o ZIP pela tela de datapacks e habilite-o. Em um mundo existente, faça um backup e copie o ZIP inteiro para `saves/<mundo>/datapacks/`. No servidor vanilla, use `<pasta-do-mundo>/datapacks/`.
 3. Para jogar em LAN, abra o mundo para a rede local. No mundo ou no servidor, execute os comandos abaixo.
 
@@ -204,11 +253,13 @@ Selecione **uma** destas funções ou use o botão correspondente no menu.
 /function minecraft_but:setgame/position_swap
 /function minecraft_but:setgame/inventory_swap
 /function minecraft_but:setgame/random_laws
+/function minecraft_but:setgame/random_inventory
+/function minecraft_but:setgame/hot_potato
 ```
 
 Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e sem equipe. O anfitrião pode administrar de fora da partida.
 
-1. Abra `/function minecraft_but:menu` e clique em **Position Swap** ou **Inventory Swap**. Para escolher pelo chat, use um dos comandos de seleção da tabela acima.
+1. Abra `/function minecraft_but:menu` e clique em um dos cinco modos. Para escolher pelo chat, use um dos comandos de seleção da tabela acima.
 2. Para testar rapidamente, use o preset rápido. O centro será o local do anfitrião. Abra as inscrições.
 
 ```mcfunction
@@ -217,7 +268,7 @@ Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e
 /function minecraft_but:open
 ```
 
-3. Cada pessoa que vai participar, inclusive o anfitrião se quiser jogar, executa `/trigger mb_join set 1`.
+3. Cada pessoa que vai participar, inclusive o anfitrião se quiser jogar, executa `/trigger mb_join set 1` ou, no Random Inventory, `/trigger mb_confirm set 1`.
 4. O operador confere o número de inscritos e inicia.
 
 ```mcfunction
@@ -225,15 +276,16 @@ Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e
 /function minecraft_but:start
 ```
 
-Com o preset rápido, são 15 segundos de preparação. A primeira troca ocorre aos 30 segundos no Position Swap ou entre 25 e 35 segundos no Inventory Swap surpresa. No Random Laws, a primeira lei aparece aos 15 segundos e muda aos 30. Para experimentar outro modo, encerre com `/function minecraft_but:stop`, selecione o novo modo, abra as inscrições novamente e repita os passos 3 e 4. O preset e o centro continuam selecionados.
+Com o preset rápido, são 15 segundos de preparação. A primeira troca ocorre aos 30 segundos no Position Swap ou entre 25 e 35 segundos no Inventory Swap surpresa. No Random Laws, a primeira lei aparece aos 15 segundos e muda aos 30. Para experimentar outro modo, encerre com `/function minecraft_but:stop`, selecione o novo modo, abra as inscrições novamente e repita os passos 3 e 4. No Random Inventory, a primeira substituição ocorre aos 30 segundos. No Hot Potato, o primeiro sorteio ocorre aos 15 segundos e a maldição explode aos 30. O preset e o centro continuam selecionados.
 
 ## Comandos dos jogadores
 
-Os três comandos funcionam **nos três modos** e dispensam OP. Use o valor `1`. O atalho `/trigger mb_join` equivale a `/trigger mb_join set 1` quando o comando está habilitado.
+Os comandos abaixo dispensam OP. Use o valor `1`. O atalho `/trigger mb_join` equivale a `/trigger mb_join set 1` quando o comando está habilitado.
 
 | Comando | Quando usar | Resultado |
 | --- | --- | --- |
-| `/trigger mb_join set 1` | Inscrições abertas | Entra na lista de participantes se houver vaga e você cumprir os requisitos. |
+| `/trigger mb_confirm set 1` | Inscrições de Random Inventory | Confirma a remoção dos itens e entra na partida. |
+| `/trigger mb_join set 1` | Inscrições dos outros quatro modos | Entra na lista de participantes se houver vaga e você cumprir os requisitos. |
 | `/trigger mb_leave set 1` | Inscrições, preparação, jogo ou pausa | Sai da sessão. Durante o jogo, deixa de contar como sobrevivente. Se estiver assistindo, volta ao Survival. |
 | `/trigger mb_watch set 1` | Preparação, jogo ou pausa | Entra como espectador. Exige Survival, Overworld, ausência de equipe e de exclusão na sessão. |
 
@@ -241,7 +293,7 @@ Se o jogo disser que o trigger está indisponível, confira a fase, sua inscriç
 
 ## Comandos do operador
 
-As funções abaixo exigem permissão para usar `/function`. **Todos** significa que o comando funciona com qualquer um dos três modos. Os números de fase aparecem em `status` e estão explicados em [Regras e fases](#regras-e-fases).
+As funções abaixo exigem permissão para usar `/function`. **Todos** significa que o comando funciona com qualquer um dos cinco modos. Os números de fase aparecem em `status` e estão explicados em [Regras e fases](#regras-e-fases).
 
 | Comando | Modo | Fase | O que faz |
 | --- | --- | --- | --- |
@@ -252,13 +304,15 @@ As funções abaixo exigem permissão para usar `/function`. **Todos** significa
 | `/function minecraft_but:setgame/position_swap` | Position Swap | 0 ou 1 | Seleciona a troca de posições e orientação. |
 | `/function minecraft_but:setgame/inventory_swap` | Inventory Swap | 0 ou 1 | Seleciona a troca de inventários e equipamentos. |
 | `/function minecraft_but:setgame/random_laws` | Random Laws | 0 ou 1 | Seleciona o desafio de leis. |
+| `/function minecraft_but:setgame/random_inventory` | Random Inventory | 0 | Seleciona a substituição destrutiva e exibe o aviso. |
+| `/function minecraft_but:setgame/hot_potato` | Hot Potato | 0 ou 1 | Seleciona o desafio da maldição. |
 | `/function minecraft_but:open` | Todos | 0 | Abre uma sessão de inscrições com o modo escolhido. |
 | `/function minecraft_but:start` | Todos | 1 | Valida os inscritos, define a área, aplica a distribuição inicial se habilitada e inicia a preparação. |
 | `/function minecraft_but:pause` | Todos | 2 ou 3 | Suspende o relógio, as trocas e o dano da borda. O mundo continua ativo. |
 | `/function minecraft_but:resume` | Todos | 4 | Retoma a preparação ou o jogo com o tempo restante. |
-| `/function minecraft_but:swap_now` | Todos | 3 | Executa a rodada do modo selecionado. Após sucesso, conta a rodada, reduz a borda se ativa e reinicia o intervalo. |
+| `/function minecraft_but:swap_now` | Todos | 3 | Executa a rodada do modo selecionado. Em Hot Potato, elimina os portadores imediatamente. Após sucesso, conta a rodada, reduz a borda se ativa e reinicia o intervalo. |
 | `/function minecraft_but:stop` | Todos | 1 a 4 | Encerra a sessão, remove a interface e restaura os espectadores do desafio. Os itens e as consequências da partida permanecem. |
-| `/function minecraft_but:admin/add` | Todos | 1 | Inscreve o jogador que executa a função, sujeito aos requisitos e à capacidade. |
+| `/function minecraft_but:admin/add` | Exceto Random Inventory | 1 | Inscreve o jogador que executa a função, exceto em Random Inventory, que exige confirmação pessoal. |
 | `/function minecraft_but:admin/remove` | Todos | 1 | Remove a inscrição do jogador que executa a função. Ele pode entrar novamente. |
 | `/function minecraft_but:exclude` | Todos | 1 a 4 | Retira o jogador da sessão e bloqueia sua adesão até a liberação ou o fim da partida. |
 | `/function minecraft_but:include` | Todos | 1 a 4 | Remove o bloqueio. O jogador precisa solicitar a adesão. |
@@ -288,7 +342,7 @@ Para excluir a si mesmo, também basta `/function minecraft_but:exclude`. O sele
 
 ## Configuração e presets
 
-As configurações gerais valem para os três modos. As leis e o relógio surpresa têm opções próprias. Altere os valores antes de iniciar, nas fases 0 ou 1. Os menus de consulta ficam disponíveis em qualquer fase.
+As configurações gerais valem para os cinco modos. As leis e o relógio surpresa têm opções próprias. Altere os valores antes de iniciar, nas fases 0 ou 1. Os menus de consulta ficam disponíveis em qualquer fase.
 
 | Comando | O que faz |
 | --- | --- |
@@ -306,8 +360,12 @@ As configurações gerais valem para os três modos. As leis e o relógio surpre
 | `/function minecraft_but:config/laws` | Abre o menu de leis. 1 indica habilitada e 0 indica desabilitada. |
 | `/function minecraft_but:config/laws/page/1` até `/function minecraft_but:config/laws/page/5` | Mostram as páginas de dez leis cada. |
 | `/function minecraft_but:config/laws/all` | Habilita as 50 leis. |
-| `/function minecraft_but:config/groups` | Alterna a troca em grupos no Inventory Swap. |
+| `/function minecraft_but:config/groups` | Alterna o processamento em grupos no Inventory Swap e no Random Inventory. |
 | `/function minecraft_but:config/set {key:"group_size",value:10}` | Ajusta o tamanho máximo do grupo entre 3 e 20. |
+| `/function minecraft_but:config/random_inventory` | Mostra atalhos para pilhas e quantidade. |
+| `/function minecraft_but:config/random_count` | Alterna quantidades aleatórias. |
+| `/function minecraft_but:config/filter` | Alterna o catálogo completo e o filtrado. |
+| `/function minecraft_but:config/hot_potato` | Mostra atalhos para percentual, alcance e espera. |
 | `/function minecraft_but:config/set_center` | Usa o X/Z do jogador que executa a função no Overworld. |
 | `/function minecraft_but:config/coordinates {x:120,z:-40}` | Define o centro por coordenadas inteiras. Cada eixo aceita de −29.980.000 a 29.980.000. |
 | `/function minecraft_but:config/set {key:"interval",value:45}` | Altera uma opção numérica. Neste exemplo, o intervalo passa a 45 segundos. |
@@ -398,6 +456,11 @@ Use números inteiros. O datapack valida cada mudança contra a configuração a
 | `/function minecraft_but:config/set {key:"minimum",value:64}` | Diâmetro mínimo em blocos, de 32 até o diâmetro inicial. |
 | `/function minecraft_but:config/set {key:"grace",value:5}` | Tolerância de Random Laws em segundos. De 1 até o intervalo menos 1. |
 | `/function minecraft_but:config/set {key:"spacing",value:16}` | Distância mínima da distribuição inicial, de 1 a 128 blocos. |
+| `/function minecraft_but:config/set {key:"stacks",value:9}` | Random Inventory, 1 a 36 pilhas. |
+| `/function minecraft_but:config/set {key:"amount",value:16}` | Limite da quantidade aleatória, 1 a 16. |
+| `/function minecraft_but:config/set {key:"percent",value:20}` | Hot Potato, 1 a 99% dos vivos. |
+| `/function minecraft_but:config/set {key:"reach",value:2}` | Alcance de 1 a 8 blocos. |
+| `/function minecraft_but:config/set {key:"cooldown",value:3}` | Espera de 1 a 30 segundos, inferior ao intervalo. |
 | `/function minecraft_but:config/set {key:"capacity",value:6}` | Limite de participantes, de 2 a 500. Se houver inscritos demais, remova o excesso antes de iniciar. |
 
 ### Centro, distribuição e borda
@@ -441,7 +504,7 @@ Se o limite de comandos for insuficiente ou algum chunk não estiver carregado, 
 /data get entity Alex equipment
 ```
 
-Quando o registro estiver disponível, ele identifica a sessão, a rodada e os jogadores por `pN`, onde N é o valor de `mb_id`. O campo `donor` indica a origem prevista. Compare a posição e a orientação no Position Swap ou os itens e equipamentos no Inventory Swap. Evite distribuir cópias dos itens salvos. Se o resultado for incerto, restaure um backup completo.
+Quando o registro estiver disponível, ele identifica a sessão, a rodada e os jogadores por `pN`, onde N é o valor de `mb_id`. Em Random Inventory, o registro contém os itens anteriores, sem doador. O campo `writing` indica que a escrita foi iniciada. Nos modos de troca, `donor` indica a origem prevista. Compare a posição e a orientação no Position Swap ou os itens e equipamentos no Inventory Swap. Evite distribuir cópias dos itens salvos. Se o resultado for incerto, restaure um backup completo.
 
 **Somente depois de confirmar a integridade**, use `/function minecraft_but:admin/resolve`. A função descarta o registro e encerra a sessão. Ela não desfaz a troca.
 
@@ -454,8 +517,10 @@ Quando o registro estiver disponível, ele identifica a sessão, a rodada e os j
 
 ## Funções internas
 
+A v0.6.0 acrescenta `core/upgrade6` para migrar as configurações. Em `modes/random_inventory/`, as funções `join`, `round`, `snapshot`, `save` e `commit` confirmam a adesão, validam a rodada, guardam os dados e aplicam o sorteio. Em `modes/hot_potato/`, `draw` e `select` sorteiam os portadores, `tick`, `scan`, `near` e `pass` controlam as transferências, `signal` e `ui` exibem o estado, `disarm` libera um portador quando necessário e `explode`, `eliminate` e `clear` encerram a rodada ou limpam a sessão.
+
 <details>
-<summary>Referência técnica das funções automáticas da v0.5.0</summary>
+<summary>Referência técnica das funções automáticas da v0.6.0</summary>
 
 Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas funções com o contexto da sessão, do jogador ou de uma macro. Para jogar, use os comandos públicos acima. Executar funções internas diretamente pode alterar a partida ou os itens.
 

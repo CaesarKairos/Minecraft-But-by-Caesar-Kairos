@@ -1,5 +1,6 @@
 title @a[tag=mb_member] actionbar ["Vivos: ", {"score": {"name": "#mb_count", "objective": "mb"}}, " | Rodada: ", {"score": {"name": "#mb_round", "objective": "mb"}}, " | ", {"nbt": "mode", "storage": "minecraft_but:meta"}]
-execute if score #mb_batching mb matches 1 run return run bossbar set minecraft_but:clock name "INVENTORY SWAP • TROCAS EM GRUPOS"
+execute if score #mb_mode mb matches 5 if score #mb_state mb matches 3 run function minecraft_but:modes/hot_potato/ui
+execute if score #mb_batching mb matches 1 run return run bossbar set minecraft_but:clock name [{"nbt":"mode","storage":"minecraft_but:meta"}," • GRUPOS"]
 execute if score #mb_hidden mb matches 1 run return run bossbar set minecraft_but:clock name "INVENTORY SWAP • TROCA SURPRESA"
 execute if score #mb_state mb matches 3 if score #mb_mode mb matches 3 run return run function minecraft_but:modes/random_laws/ui
 scoreboard players operation #mb_minutes mb = #mb_left mb
@@ -11,4 +12,5 @@ execute store result storage minecraft_but:args seconds int 1 run scoreboard pla
 execute if score #mb_minutes mb matches ..9 run function minecraft_but:core/clock/pad_minutes with storage minecraft_but:args
 execute if score #mb_seconds mb matches ..9 run function minecraft_but:core/clock/pad_seconds with storage minecraft_but:args
 execute if score #mb_state mb matches 2 run function minecraft_but:core/clock/prep with storage minecraft_but:args
+execute if score #mb_state mb matches 3 if score #mb_mode mb matches 5 run return run function minecraft_but:core/clock/potato with storage minecraft_but:args
 execute if score #mb_state mb matches 3 run function minecraft_but:core/clock/run with storage minecraft_but:args

@@ -6,4 +6,5 @@ scoreboard players operation #mb_half mb = #mb_size mb
 scoreboard players operation #mb_half mb /= #mb_two mb
 execute if score #mb_mode mb matches 1..2 run tellraw @a[tag=mb_member] "Troca concluída."
 execute if score #mb_mode mb matches 3 run function minecraft_but:modes/random_laws/draw
+execute if score #mb_mode mb matches 5 run function minecraft_but:modes/hot_potato/draw
 function minecraft_but:core/clock/interval

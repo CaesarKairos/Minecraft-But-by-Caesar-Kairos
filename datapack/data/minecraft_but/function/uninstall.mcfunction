@@ -14,6 +14,8 @@ scoreboard objectives remove mb_last
 scoreboard objectives remove mb_x
 scoreboard objectives remove mb_z
 scoreboard objectives remove mb_excluded
+scoreboard objectives remove mb_confirm
+scoreboard objectives remove mb_cd
 scoreboard objectives remove mb_jump
 scoreboard objectives remove mb_sprint
 scoreboard objectives remove mb_crouch
@@ -34,6 +36,7 @@ scoreboard objectives remove mb_measure
 scoreboard objectives remove mb_order
 scoreboard objectives remove mb_still
 scoreboard objectives remove mb_moved
+data remove storage minecraft_but:meta v6
 data remove storage minecraft_but:meta ready
 data remove storage minecraft_but:meta mode
 data remove storage minecraft_but:meta exclusions
