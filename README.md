@@ -1,6 +1,8 @@
 # Minecraft, But... — by Caesar Kairos
 
-[Baixar a versão v0.2.0](https://github.com/CaesarKairos/Minecraft-But/releases/tag/v0.2.0)
+[Baixar a versão v0.2.1](https://github.com/CaesarKairos/Minecraft-But/releases/tag/v0.2.1)
+
+Se instalou uma versão anterior, encerre a partida e substitua o ZIP antes de usar Inventory Swap. A versão 0.2.1 corrige a transferência da armadura e da mão secundária.
 
 Ao publicar um vídeo com o datapack, credite **Caesar Kairos** no vídeo ou na descrição. Veja a [licença](LICENSE).
 

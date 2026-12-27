@@ -17,7 +17,10 @@ with zipfile.ZipFile(archive) as pack:
             assert target in functions, (name,target)
     slots = re.findall(r'item replace entity @s (\S+) from entity',functions['modes/inventory_swap/commit'])
     assert len(set(slots)) == len(slots) == 41
-    assert 'v0.2.0' in functions['version']
+    assert 'v0.2.1' in functions['version']
+    assert 'set from entity @s equipment' in functions['modes/inventory_swap/save']
+    for key in ('feet','legs','chest','head','offhand'):
+        assert 'equipment.'+key in functions['modes/inventory_swap/commit']
     assert 'mb_excluded = #mb_session mb' in functions['exclude']
     assert 'function minecraft_but:core/restore' in functions['exclude']
     assert 'tag @s remove mb_live' in functions['core/restore']

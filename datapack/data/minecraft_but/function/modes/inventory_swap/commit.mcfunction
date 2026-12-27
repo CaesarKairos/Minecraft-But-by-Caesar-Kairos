@@ -142,27 +142,35 @@ $execute if data storage minecraft_but:round record.p$(donor).items[{Slot:35b}] 
 $execute if data storage minecraft_but:round record.p$(donor).items[{Slot:35b}] store success score #mb_ok mb run item replace entity @s inventory.26 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
 $execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:35b}] store success score #mb_ok mb run item replace entity @s inventory.26 with minecraft:air
 execute if score #mb_ok mb matches 0 run return 0
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:100b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:100b}]
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:100b}] store success score #mb_ok mb run item replace entity @s armor.feet from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
-$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:100b}] store success score #mb_ok mb run item replace entity @s armor.feet with minecraft:air
+$execute if data storage minecraft_but:round record.p$(donor).equipment.feet run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).equipment.feet
+$execute if data storage minecraft_but:round record.p$(donor).equipment.feet store success score #mb_ok mb run item replace entity @s armor.feet from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).equipment.feet store success score #mb_ok mb run item replace entity @s armor.feet with minecraft:air
 execute if score #mb_ok mb matches 0 run return 0
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:101b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:101b}]
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:101b}] store success score #mb_ok mb run item replace entity @s armor.legs from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
-$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:101b}] store success score #mb_ok mb run item replace entity @s armor.legs with minecraft:air
+$execute if data storage minecraft_but:round record.p$(donor).equipment.legs run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).equipment.legs
+$execute if data storage minecraft_but:round record.p$(donor).equipment.legs store success score #mb_ok mb run item replace entity @s armor.legs from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).equipment.legs store success score #mb_ok mb run item replace entity @s armor.legs with minecraft:air
 execute if score #mb_ok mb matches 0 run return 0
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:102b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:102b}]
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:102b}] store success score #mb_ok mb run item replace entity @s armor.chest from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
-$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:102b}] store success score #mb_ok mb run item replace entity @s armor.chest with minecraft:air
+$execute if data storage minecraft_but:round record.p$(donor).equipment.chest run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).equipment.chest
+$execute if data storage minecraft_but:round record.p$(donor).equipment.chest store success score #mb_ok mb run item replace entity @s armor.chest from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).equipment.chest store success score #mb_ok mb run item replace entity @s armor.chest with minecraft:air
 execute if score #mb_ok mb matches 0 run return 0
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:103b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:103b}]
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:103b}] store success score #mb_ok mb run item replace entity @s armor.head from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
-$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:103b}] store success score #mb_ok mb run item replace entity @s armor.head with minecraft:air
+$execute if data storage minecraft_but:round record.p$(donor).equipment.head run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).equipment.head
+$execute if data storage minecraft_but:round record.p$(donor).equipment.head store success score #mb_ok mb run item replace entity @s armor.head from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).equipment.head store success score #mb_ok mb run item replace entity @s armor.head with minecraft:air
 execute if score #mb_ok mb matches 0 run return 0
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:-106b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:-106b}]
-$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:-106b}] store success score #mb_ok mb run item replace entity @s weapon.offhand from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
-$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:-106b}] store success score #mb_ok mb run item replace entity @s weapon.offhand with minecraft:air
+$execute if data storage minecraft_but:round record.p$(donor).equipment.offhand run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).equipment.offhand
+$execute if data storage minecraft_but:round record.p$(donor).equipment.offhand store success score #mb_ok mb run item replace entity @s weapon.offhand from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).equipment.offhand store success score #mb_ok mb run item replace entity @s weapon.offhand with minecraft:air
 execute if score #mb_ok mb matches 0 run return 0
-$data modify storage minecraft_but:round verify set from storage minecraft_but:round record.p$(donor).items
-execute store success score #mb_changed mb run data modify storage minecraft_but:round verify set from entity @s Inventory
+data modify storage minecraft_but:round verify set value {}
+$execute if data storage minecraft_but:round record.p$(donor).items run data modify storage minecraft_but:round verify set from storage minecraft_but:round record.p$(donor).items
+execute unless data entity @s Inventory store success score #mb_changed mb run data modify storage minecraft_but:round verify set value {}
+execute if data entity @s Inventory store success score #mb_changed mb run data modify storage minecraft_but:round verify set from entity @s Inventory
 data remove storage minecraft_but:round verify
-execute if score #mb_changed mb matches 1 run scoreboard players set #mb_ok mb 0
+execute if score #mb_changed mb matches 1 run return run scoreboard players set #mb_ok mb 0
+data modify storage minecraft_but:round verify set value {}
+$execute if data storage minecraft_but:round record.p$(donor).equipment run data modify storage minecraft_but:round verify set from storage minecraft_but:round record.p$(donor).equipment
+execute unless data entity @s equipment store success score #mb_changed mb run data modify storage minecraft_but:round verify set value {}
+execute if data entity @s equipment store success score #mb_changed mb run data modify storage minecraft_but:round verify set from entity @s equipment
+data remove storage minecraft_but:round verify
+execute if score #mb_changed mb matches 1 run return run scoreboard players set #mb_ok mb 0

@@ -1,3 +1,8 @@
+# 0.2.1
+
+- Corrige a leitura e a verificação de armaduras e mão secundária em `equipment` no Java 1.21.11.
+- Valida os dois modos com jogadores simulados no servidor de testes vanilla.
+
 # 0.2.0
 
 - Exclusão por nome ou seletor durante a sessão, com liberação pelo operador.

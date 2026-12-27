@@ -43,7 +43,7 @@ objectives=dict(mb='dummy',mb_join='trigger',mb_leave='trigger',mb_watch='trigge
 def count(tag):
     return f'execute store result score #mb_count mb if entity @a[tag=mb_{tag}]'
 
-fn('version',say(title+' • v0.2.0 • Java 1.21.11'))
+fn('version',say(title+' • v0.2.1 • Java 1.21.11'))
 fn('exclude',guard('1..4'),
    'execute unless entity @s[type=player] run return run '+say('Use /execute as <jogador> run function minecraft_but:exclude'),
    'execute if entity @s[tag=mb_member] run title @s reset',
@@ -224,22 +224,30 @@ fn('modes/position_swap/save',*[f'execute unless data entity @s {path} run retur
 fn('modes/position_swap/commit','$execute store success score #mb_ok mb run function ~:modes/position_swap/teleport with storage ~:round record.p$(donor)')
 fn('modes/position_swap/teleport','$return run teleport @s $(x) $(y) $(z) $(a) $(b)')
 fn('modes/inventory_swap/save','$data modify storage ~:round record.p$(id).items set from entity @s Inventory',
+   '$execute if data entity @s equipment run data modify storage ~:round record.p$(id).equipment set from entity @s equipment',
    '$execute unless data storage ~:round record.p$(id).items run scoreboard players set #mb_ok mb 0')
 buffer='@e[type=item_display,tag=mb_buffer,limit=1]'
 fn('modes/inventory_swap/prepare','execute if entity @e[type=item_display,tag=mb_buffer] run return run scoreboard players set #mb_ok mb 0',
    'execute at @a[tag=mb_live,limit=1] run summon minecraft:item_display ~ ~ ~ {Tags:["mb_buffer"],view_range:0f}',
    'execute unless entity '+buffer+' run scoreboard players set #mb_ok mb 0')
-slots=[(i,'hotbar.'+str(i)) for i in range(9)]+[(i+9,'inventory.'+str(i)) for i in range(27)]+list(zip([100,101,102,103,-106],['armor.feet','armor.legs','armor.chest','armor.head','weapon.offhand']))
+slots=[(f'items[{{Slot:{i}b}}]',f'hotbar.{i}') for i in range(9)]
+slots.extend((f'items[{{Slot:{i+9}b}}]',f'inventory.{i}') for i in range(27))
+slots.extend((f'equipment.{key}',f'armor.{key}') for key in ('feet','legs','chest','head'))
+slots.append(('equipment.offhand','weapon.offhand'))
 lines=[]
-for number,slot in slots:
-    path=f'record.p$(donor).items[{{Slot:{number}b}}]'
+for field,slot in slots:
+    path=f'record.p$(donor).{field}'
     lines += [f'$execute if data storage ~:round {path} run data modify entity {buffer} item set from storage ~:round {path}',
               f'$execute if data storage ~:round {path} store success score #mb_ok mb run item replace entity @s {slot} from entity {buffer} contents',
               f'$execute unless data storage ~:round {path} store success score #mb_ok mb run item replace entity @s {slot} with minecraft:air',
               when('ok','0','return 0')]
-fn('modes/inventory_swap/commit',*lines,'$data modify storage ~:round verify set from storage ~:round record.p$(donor).items',
-   'execute store success score #mb_changed mb run data modify storage ~:round verify set from entity @s Inventory',
-   'data remove storage ~:round verify',when('changed','1',setv('ok',0)))
+for field,source in [('items','Inventory'),('equipment','equipment')]:
+    lines += ['data modify storage ~:round verify set value {}',
+              f'$execute if data storage ~:round record.p$(donor).{field} run data modify storage ~:round verify set from storage ~:round record.p$(donor).{field}',
+              f'execute unless data entity @s {source} store success score #mb_changed mb run data modify storage ~:round verify set value {{}}',
+              f'execute if data entity @s {source} store success score #mb_changed mb run data modify storage ~:round verify set from entity @s {source}',
+              'data remove storage ~:round verify',when('changed','1','return run scoreboard players set #mb_ok mb 0')]
+fn('modes/inventory_swap/commit',*lines)
 out=Path('dist/Minecraft-But-by-Caesar-Kairos.zip')
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as archive:
