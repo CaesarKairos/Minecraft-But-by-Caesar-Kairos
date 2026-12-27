@@ -2,17 +2,21 @@
 
 **Minecraft Java Edition 1.21.11 · Datapack v0.5.0 · Survival multiplayer**
 
-[ZIP desta versão](dist/Minecraft-But-by-Caesar-Kairos.zip) · [Versões publicadas](https://github.com/CaesarKairos/Minecraft-But-by-Caesar-Kairos/releases)
+[**Baixar o datapack (.zip)**](dist/Minecraft-But-by-Caesar-Kairos.zip) · [Como jogar](#comece-em-três-passos) · [Comandos](#comandos-do-operador) · [Versões publicadas](https://github.com/CaesarKairos/Minecraft-But-by-Caesar-Kairos/releases)
 
-**Um datapack, três desafios, sem mods no cliente.** Escolha um modo por partida. O último participante vivo vence.
+**Um datapack, três desafios, sem mods no cliente.** O último sobrevivente vence. Em Random Laws, se a lei sorteada for **Não pule**, você tem cinco segundos para se adaptar. Depois, um único salto elimina você.
+
+[![Random Laws anuncia a lei Não pule no centro da tela. A barra superior marca cinco segundos de tolerância.](assets/screenshots/17-lei-anuncio.png)](assets/screenshots/17-lei-anuncio.png)
+
+*Capturas da v0.5.0 no Minecraft Java 1.21.11, com um jogador local e um participante simulado. Clique nas imagens para ampliá-las.*
 
 | Modo | Desafio | Você mantém |
 | --- | --- | --- |
-| **Position Swap** | Troque de posição e orientação com outro jogador. | Inventário e equipamentos |
-| **Inventory Swap** | Receba os 41 slots de outro jogador. | Posição e orientação |
-| **Random Laws** | Obedeça à lei sorteada. Uma infração após a tolerância elimina você. | Posição, orientação e itens |
+| [**Position Swap**](#position-swap) | Troque de posição e orientação com outro jogador. | Inventário e equipamentos |
+| [**Inventory Swap**](#inventory-swap) | Receba os 41 slots de outro jogador. | Posição e orientação |
+| [**Random Laws**](#random-laws) | Obedeça à lei sorteada. Uma infração após a tolerância elimina você. | Posição, orientação e itens |
 
-### Comece em três passos
+## Comece em três passos
 
 1. Baixe o [ZIP](dist/Minecraft-But-by-Caesar-Kairos.zip) e coloque-o inteiro em `saves/<mundo>/datapacks/` ou `<pasta-do-mundo>/datapacks/` no servidor.
 2. Com permissão de operador, execute `/reload` e `/function minecraft_but:menu`. Escolha um modo, selecione **quick_test** em Configurar e abra as inscrições.
@@ -21,6 +25,15 @@
 Você pode instalar e consultar o menu sozinho. Para jogar, use LAN ou servidor Java vanilla. A capacidade configurável é **2 a 500**. Consulte os [requisitos e medições](#requisitos-e-medições) antes de organizar um evento.
 
 **Crédito obrigatório em vídeos.** Ao publicar um vídeo com o datapack, cite **Caesar Kairos** no vídeo ou na descrição. Consulte a [licença](LICENSE).
+
+<details>
+<summary>Ver o menu e os botões de configuração</summary>
+
+| Seleção do desafio | Configuração e presets |
+| --- | --- |
+| [![Menu principal com os três modos e os controles de partida](assets/screenshots/01-menu.png)](assets/screenshots/01-menu.png) | [![Menu com presets, borda, relógio surpresa e troca em grupos](assets/screenshots/02-config.png)](assets/screenshots/02-config.png) |
+
+</details>
 
 ## Índice
 
@@ -63,9 +76,21 @@ Nos dois modos de troca, o datapack sorteia um ciclo entre os sobreviventes. Em 
 
 ### Position Swap
 
+| Três segundos antes | Depois do teleporte |
+| --- | --- |
+| [![Contagem regressiva diante da parede azul, com espada de diamante](assets/screenshots/10-posicao-aviso.png)](assets/screenshots/10-posicao-aviso.png) | [![Rodada 1 diante da parede laranja, com a mesma espada](assets/screenshots/11-posicao-troca.png)](assets/screenshots/11-posicao-troca.png) |
+
+O jogador saiu do piso de madeira e apareceu sobre tijolos de pedra, diante da parede laranja. A espada continuou na mão.
+
 O datapack registra todas as posições antes do primeiro teleporte. Você pode chegar a um penhasco, à lava ou a uma armadilha. Dois jogadores no mesmo lugar podem continuar nas mesmas coordenadas. O Minecraft controla os efeitos do teleporte sobre montarias, voo, velocidade e queda.
 
 ### Inventory Swap
+
+| Aviso de cinco segundos | Depois da troca |
+| --- | --- |
+| [![Espada de diamante na barra rápida e aviso para guardar o item do cursor](assets/screenshots/13-inventario-aviso.png)](assets/screenshots/13-inventario-aviso.png) | [![A mesma parede laranja, com 12 maçãs douradas na barra rápida e um escudo na mão secundária](assets/screenshots/15-inventario-troca.png)](assets/screenshots/15-inventario-troca.png) |
+
+O jogador continuou diante da parede laranja. A espada deu lugar a **12 maçãs douradas** e um **escudo** apareceu na mão secundária.
 
 A transferência inclui **9 slots da barra rápida, 27 do inventário, 4 de armadura e 1 da mão secundária**. Cada item vai para o slot correspondente. Um slot vazio também substitui o conteúdo anterior. A mão principal usa o slot selecionado da barra rápida.
 
@@ -86,6 +111,12 @@ O relógio até a próxima rodada recomeça após o último grupo. A borda dimin
 No teste da v0.5.0 com 500 jogadores simulados e inventários cheios, a maior pausa por grupo foi de 1.064 ms com grupos de 5, 308 ms com grupos de 10 e 400 ms com grupos de 20. Por isso, a opção começa com grupos de 10. Com 500 pessoas, o último grupo começa 49 segundos lógicos depois do primeiro. Os tempos variam com o servidor.
 
 ### Random Laws
+
+| A tolerância acabou | Um salto decidiu a partida |
+| --- | --- |
+| [![Barra superior com Não pule e Lei ativa](assets/screenshots/18-lei-ativa.png)](assets/screenshots/18-lei-ativa.png) | [![Chat registra o pulo de Visitante, sua eliminação e a vitória de Captura](assets/screenshots/20-lei-chat.png)](assets/screenshots/20-lei-chat.png) |
+
+Quando a barra mostrou **Lei ativa**, Visitante pulou. O chat registrou a infração e anunciou a vitória do sobrevivente.
 
 Uma das 50 leis aparece ao fim da preparação. Ela vale para todos os sobreviventes. A cada intervalo fixo, o jogo sorteia outra lei entre as habilitadas. Com pelo menos duas opções, a lei anterior fica fora do próximo sorteio. Uma opção única se repete.
 
