@@ -1,3 +1,9 @@
+# 0.5.0
+
+- Random Laws agora tem 50 leis distribuídas em cinco páginas. O catálogo prioriza movimento, combate, distância entre jogadores, inventário e terreno.
+- Inventory Swap ganhou a opção de grupos independentes, separados por 20 ticks. A troca simultânea continua como padrão.
+- O tamanho máximo de cada grupo é configurável entre 3 e 20, com sugestão de 10. A pausa e a retomada preservam o tempo de espera entre grupos.
+
 # 0.4.0
 
 - Random Laws com 16 leis configuráveis, sorteio sem repetição imediata, tolerância e eliminação por infração.

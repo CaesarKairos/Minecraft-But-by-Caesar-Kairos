@@ -1,3 +1,5 @@
+advancement revoke @s only minecraft_but:consume
+advancement revoke @s only minecraft_but:place
 scoreboard players add #mb_id mb 1
 scoreboard players operation @s mb_id = #mb_id mb
 tag @s add mb_live

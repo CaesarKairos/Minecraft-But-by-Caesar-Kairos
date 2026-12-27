@@ -1,0 +1,10 @@
+execute if score #mb_rule mb matches 21 run function minecraft_but:modes/random_laws/check/consume
+execute if score #mb_rule mb matches 22 run function minecraft_but:modes/random_laws/check/place
+execute if score #mb_rule mb matches 23 run function minecraft_but:modes/random_laws/check/near
+execute if score #mb_rule mb matches 24 run function minecraft_but:modes/random_laws/check/alone
+execute if score #mb_rule mb matches 25 run function minecraft_but:modes/random_laws/check/look_down
+execute if score #mb_rule mb matches 26 run function minecraft_but:modes/random_laws/check/look_up
+execute if score #mb_rule mb matches 27 run function minecraft_but:modes/random_laws/check/turn
+execute if score #mb_rule mb matches 28 run function minecraft_but:modes/random_laws/check/slot_lock
+execute if score #mb_rule mb matches 29 run function minecraft_but:modes/random_laws/check/slot_move
+execute if score #mb_rule mb matches 30 run function minecraft_but:modes/random_laws/check/first_slot

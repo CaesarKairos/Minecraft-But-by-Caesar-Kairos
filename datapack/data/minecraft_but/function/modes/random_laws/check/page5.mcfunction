@@ -1,0 +1,10 @@
+execute if score #mb_rule mb matches 41 run function minecraft_but:modes/random_laws/check/health
+execute if score #mb_rule mb matches 42 run function minecraft_but:modes/random_laws/check/hunger
+execute if score #mb_rule mb matches 43 run function minecraft_but:modes/random_laws/check/height
+execute if score #mb_rule mb matches 44 run function minecraft_but:modes/random_laws/check/depth
+execute if score #mb_rule mb matches 45 run function minecraft_but:modes/random_laws/check/edge
+execute if score #mb_rule mb matches 46 run function minecraft_but:modes/random_laws/check/grass
+execute if score #mb_rule mb matches 47 run function minecraft_but:modes/random_laws/check/stone
+execute if score #mb_rule mb matches 48 run function minecraft_but:modes/random_laws/check/wood
+execute if score #mb_rule mb matches 49 run function minecraft_but:modes/random_laws/check/sky
+execute if score #mb_rule mb matches 50 run function minecraft_but:modes/random_laws/check/roof

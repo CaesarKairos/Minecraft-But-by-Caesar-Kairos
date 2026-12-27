@@ -12,6 +12,8 @@ scoreboard players set #mb_sound mb 1
 scoreboard players set #mb_capacity mb 500
 scoreboard players set #mb_grace mb 5
 scoreboard players set #mb_spacing mb 32
+scoreboard players set #mb_groups mb 0
+scoreboard players set #mb_group_size mb 10
 execute if score #mb_mode mb matches 1 run scoreboard players set #mb_capacity mb 300
 execute if score #mb_mode mb matches 2 run scoreboard players set #mb_capacity mb 50
 scoreboard players set #mb_quick mb 0

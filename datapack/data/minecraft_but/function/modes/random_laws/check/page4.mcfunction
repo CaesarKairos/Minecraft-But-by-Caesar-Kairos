@@ -1,0 +1,10 @@
+execute if score #mb_rule mb matches 31 run function minecraft_but:modes/random_laws/check/center_slot
+execute if score #mb_rule mb matches 32 run function minecraft_but:modes/random_laws/check/shield
+execute if score #mb_rule mb matches 33 run function minecraft_but:modes/random_laws/check/sword
+execute if score #mb_rule mb matches 34 run function minecraft_but:modes/random_laws/check/axe
+execute if score #mb_rule mb matches 35 run function minecraft_but:modes/random_laws/check/pickaxe
+execute if score #mb_rule mb matches 36 run function minecraft_but:modes/random_laws/check/bow
+execute if score #mb_rule mb matches 37 run function minecraft_but:modes/random_laws/check/food
+execute if score #mb_rule mb matches 38 run function minecraft_but:modes/random_laws/check/blocks
+execute if score #mb_rule mb matches 39 run function minecraft_but:modes/random_laws/check/stack
+execute if score #mb_rule mb matches 40 run function minecraft_but:modes/random_laws/check/free_slot

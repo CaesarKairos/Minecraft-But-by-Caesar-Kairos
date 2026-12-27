@@ -1,0 +1,10 @@
+execute if score #mb_rule mb matches 11 run function minecraft_but:modes/random_laws/check/chest
+execute if score #mb_rule mb matches 12 run function minecraft_but:modes/random_laws/check/hold
+execute if score #mb_rule mb matches 13 run function minecraft_but:modes/random_laws/check/hurt
+execute if score #mb_rule mb matches 14 run function minecraft_but:modes/random_laws/check/offhand
+execute if score #mb_rule mb matches 15 run function minecraft_but:modes/random_laws/check/fire
+execute if score #mb_rule mb matches 16 run function minecraft_but:modes/random_laws/check/fall
+execute if score #mb_rule mb matches 17 run function minecraft_but:modes/random_laws/check/crafting
+execute if score #mb_rule mb matches 18 run function minecraft_but:modes/random_laws/check/furnace
+execute if score #mb_rule mb matches 19 run function minecraft_but:modes/random_laws/check/swim
+execute if score #mb_rule mb matches 20 run function minecraft_but:modes/random_laws/check/boat

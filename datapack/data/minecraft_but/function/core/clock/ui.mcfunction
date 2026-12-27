@@ -1,4 +1,5 @@
 title @a[tag=mb_member] actionbar ["Vivos: ", {"score": {"name": "#mb_count", "objective": "mb"}}, " | Rodada: ", {"score": {"name": "#mb_round", "objective": "mb"}}, " | ", {"nbt": "mode", "storage": "minecraft_but:meta"}]
+execute if score #mb_batching mb matches 1 run return run bossbar set minecraft_but:clock name "INVENTORY SWAP • TROCAS EM GRUPOS"
 execute if score #mb_hidden mb matches 1 run return run bossbar set minecraft_but:clock name "INVENTORY SWAP • TROCA SURPRESA"
 execute if score #mb_state mb matches 3 if score #mb_mode mb matches 3 run return run function minecraft_but:modes/random_laws/ui
 scoreboard players operation #mb_minutes mb = #mb_left mb

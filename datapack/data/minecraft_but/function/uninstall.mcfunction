@@ -19,11 +19,18 @@ scoreboard objectives remove mb_sprint
 scoreboard objectives remove mb_crouch
 scoreboard objectives remove mb_no_damage
 scoreboard objectives remove mb_drop
-scoreboard objectives remove mb_climb
 scoreboard objectives remove mb_chest
-scoreboard objectives remove mb_sleep
 scoreboard objectives remove mb_hurt
 scoreboard objectives remove mb_fall
+scoreboard objectives remove mb_crafting
+scoreboard objectives remove mb_furnace
+scoreboard objectives remove mb_swim
+scoreboard objectives remove mb_boat
+scoreboard objectives remove mb_consume
+scoreboard objectives remove mb_place
+scoreboard objectives remove mb_slot
+scoreboard objectives remove mb_change
+scoreboard objectives remove mb_measure
 scoreboard objectives remove mb_order
 scoreboard objectives remove mb_still
 scoreboard objectives remove mb_moved
@@ -32,6 +39,8 @@ data remove storage minecraft_but:meta mode
 data remove storage minecraft_but:meta exclusions
 data remove storage minecraft_but:meta surprise
 data remove storage minecraft_but:meta laws
+data remove storage minecraft_but:meta catalog50
+data remove storage minecraft_but:meta groups
 data remove storage minecraft_but:meta rule
 data remove storage minecraft_but:args minutes
 data remove storage minecraft_but:args seconds

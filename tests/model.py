@@ -17,11 +17,11 @@ with zipfile.ZipFile(archive) as pack:
             assert target in functions, (name,target)
     slots = re.findall(r'item replace entity @s (\S+) from entity',functions['modes/inventory_swap/copy'])
     assert len(set(slots)) == len(slots) == 41
-    assert 'v0.4.0' in functions['version']
+    assert 'v0.5.0' in functions['version']
     assert '2..500' in functions['config/value/capacity']
     assert 'capacity mb 500' in functions['config/preset/default']
     assert 'spread mb 1' in functions['config/preset/large_event']
-    assert 'sort=random' in functions['core/round/start']
+    assert 'sort=random' in functions['core/round/transfer']
     assert 'set string entity @s Pos[0] 0 -1' in functions['modes/position_swap/save']
     assert 'function minecraft_but:core/round/finish' in functions['core/round/start']
     assert 'setgame/random_laws' in functions['menu']
@@ -34,15 +34,30 @@ with zipfile.ZipFile(archive) as pack:
     assert 'data/minecraft_but/predicate/is_on_fire.json' in pack.namelist()
     assert 'capacity mb 300' in functions['config/preset/large_event']
     assert 'capacity mb 50' in functions['config/preset/large_event']
-    laws = ('jump','sprint','crouch','empty_hand','no_armor','no_damage','dry','move',
-            'drop','climb','chest','sleep','hurt','offhand','fire','fall')
-    assert 'enabled mb 16' in functions['modes/random_laws/init']
+    laws = (
+        'jump','sprint','crouch','empty_hand','no_armor','no_damage','dry','move','drop','ground',
+        'chest','hold','hurt','offhand','fire','fall','crafting','furnace','swim','boat',
+        'consume','place','near','alone','look_down','look_up','turn','slot_lock','slot_move','first_slot',
+        'center_slot','shield','sword','axe','pickaxe','bow','food','blocks','stack','free_slot',
+        'health','hunger','height','depth','edge','grass','stone','wood','sky','roof',
+    )
+    assert 'enabled mb 50' in functions['modes/random_laws/init']
     for law in laws:
-        assert 'config/laws/'+law in functions['config/laws']
+        assert any('config/laws/'+law in functions['config/laws/page/'+str(page)] for page in range(1,6))
         assert 'core/lose' in functions['modes/random_laws/violation/'+law]
-        assert 'modes/random_laws/check/'+law in functions['modes/random_laws/check']
+        assert any('modes/random_laws/check/'+law in functions['modes/random_laws/check/page'+str(page)] for page in range(1,6))
         assert 'config/laws/'+law in functions
     assert 'mb_enabled mb matches 1' in functions['config/laws/jump']
+    assert 'groups mb 0' in functions['config/preset/default']
+    assert 'group_size mb 10' in functions['config/preset/default']
+    assert '3..20' in functions['config/value/group_size']
+    assert 'group_wait mb 20' in functions['modes/inventory_swap/groups/complete']
+    assert 'tag=mb_pending' in functions['modes/inventory_swap/groups/select']
+    assert 'mb_batch' in functions['core/round/transfer']
+    assert 'mb_batching mb matches 1' in functions['swap_now']
+    for key in ('consume','place'):
+        assert 'data/minecraft_but/advancement/'+key+'.json' in pack.namelist()
+        assert 'mb_grace_ticks mb matches 0' in functions['modes/random_laws/event/'+key]
     assert 'mb_grace_ticks mb matches 0' in functions['core/game']
     assert 'random value 60..300' in functions['modes/inventory_swap/surprise']
     assert 'random value 10..20' in functions['modes/inventory_swap/surprise']
@@ -90,12 +105,24 @@ for preparation,interval,initial,step,minimum in [(300,60,1200,50,50),(15,15,128
     assert rounds == 30 and size == minimum
 for capacity in (1,2,20,500,501):
     assert (2 <= capacity <= 500) == (capacity in (2,20,500))
-for mask in range(1,1 << len(laws)):
-    active = [i for i in range(1,len(laws)+1) if mask & (1 << (i-1))]
+for size in range(2,501):
+    for limit in range(3,21):
+        pending = size
+        taken = []
+        while pending:
+            take = min(limit,pending)
+            if pending-take == 1:
+                take -= 1
+            assert 2 <= take <= limit
+            pending -= take
+            taken.append(take)
+        assert sum(taken) == size
+for sample in range(10000):
+    active = rng.sample(range(1,51),rng.randint(1,50))
     previous = 0
     for _ in range(4):
         choices = [law for law in active if law != previous] or active
         selected = rng.choice(choices)
         assert selected in active and (len(active)==1 or selected!=previous)
         previous = selected
-print('900 cycles, 2 clock profiles and 65535 law sets passed')
+print('900 cycles, 2 clock profiles, 8982 group splits, 10000 sampled law sets passed')

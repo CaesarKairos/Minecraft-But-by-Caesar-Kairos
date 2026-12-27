@@ -1,6 +1,6 @@
 # Minecraft, But... — by Caesar Kairos
 
-**Minecraft Java Edition 1.21.11 · Datapack v0.4.0 · Survival multiplayer**
+**Minecraft Java Edition 1.21.11 · Datapack v0.5.0 · Survival multiplayer**
 
 [ZIP desta versão](dist/Minecraft-But-by-Caesar-Kairos.zip) · [Versões publicadas](https://github.com/CaesarKairos/Minecraft-But-by-Caesar-Kairos/releases)
 
@@ -40,7 +40,7 @@ Você pode instalar e consultar o menu sozinho. Para jogar, use LAN ou servidor 
 
 Java Edition **1.21.11**, formato **94.1**. A hospedagem precisa comportar os jogadores e os espectadores. O limite `max-players` do servidor é independente da capacidade do datapack.
 
-O servidor de testes vanilla, com Java 21, Windows 11, Core i3-1215U e 16 GB de RAM, executou os três modos com até 500 instâncias simuladas de jogador. As medições abaixo são da série final de funções, sem clientes conectados. Foram duas rodadas por modo de troca e um avanço de lei. **Não há homologação para 500 conexões reais.**
+O servidor de testes vanilla, com Java 21, Windows 11, Core i3-1215U e 16 GB de RAM, executou os três modos com até 500 instâncias simuladas de jogador. As medições abaixo são da série de funções da v0.4.0, sem clientes conectados. Foram duas rodadas por modo de troca e um avanço de lei. **Não há homologação para 500 conexões reais.**
 
 | Modo | Unidades da cadeia em 500 | Maior duração observada de uma rodada em 500 |
 | --- | ---: | ---: |
@@ -48,7 +48,7 @@ O servidor de testes vanilla, com Java 21, Windows 11, Core i3-1215U e 16 GB de 
 | Inventory Swap, 41 slots cheios | 54.302 | 5.346 ms |
 | Random Laws, avanço de lei | 674 | 32 ms |
 
-Em outra execução, a troca de inventários levou até 14,96 s. Na série final, a lei de movimento atingiu 62 ms em um tick de fiscalização, acima dos 50 ms disponíveis a 20 TPS. Uma rodada com muitos jogadores pode suspender o processamento do servidor por vários segundos. O Inventory Swap mantém a transferência no mesmo tick para evitar interações com inventários parcialmente alterados. Antes de um evento, teste seu mapa, hospedagem e número de jogadores. O limite padrão de comandos observado foi 65.536.
+Em outra execução, a troca de inventários levou até 14,96 s. Na série final, a lei de movimento atingiu 62 ms em um tick de fiscalização, acima dos 50 ms disponíveis a 20 TPS. Uma rodada com muitos jogadores pode suspender o processamento do servidor por vários segundos. No formato simultâneo, o Inventory Swap mantém a transferência no mesmo tick para evitar interações com inventários parcialmente alterados. Antes de um evento, teste seu mapa, hospedagem e número de jogadores. O limite padrão de comandos observado foi 65.536.
 
 ## Qual modo escolher
 
@@ -75,9 +75,19 @@ O datapack lê `Inventory` e `equipment`, transfere os itens com seus componente
 
 Fechar telas é uma precaução. A troca acontece mesmo com a interface aberta. Um item no cursor ou na grade de fabricação pode ficar com o jogador e voltar ao inventário quando ele fechar a tela. Para evitar essa situação, guarde os itens e feche a interface ao receber o aviso. Itens depositados em baús ficam protegidos da troca. O intervalo surpresa reduz a oportunidade de guardar tudo no último instante, mas permite usar baús durante a partida.
 
+### Inventory Swap por grupos (opcional)
+
+A troca simultânea é o padrão. Para alternar entre os dois formatos, use `/function minecraft_but:config/groups` antes do início. Para escolher o tamanho máximo do grupo, use `/function minecraft_but:config/set {key:"group_size",value:10}` com valores de 3 a 20. Aplique o preset antes de habilitar a opção.
+
+Cada grupo é sorteado entre os sobreviventes que ainda aguardam. A primeira troca acontece imediatamente e as demais a cada 20 ticks. O jogo ajusta o tamanho para evitar um grupo de uma pessoa. Se uma saída deixar alguém sozinho, o inventário dessa pessoa é preservado. Cada grupo troca os 41 slots no mesmo tick, usando os itens que possui naquele momento. Por isso, quem espera pode movimentar itens, inclusive guardá-los em baús.
+
+O relógio até a próxima rodada recomeça após o último grupo. A borda diminui uma vez. A pausa congela a espera e `swap_now` fica bloqueado durante a sequência. Parar a partida conserva as trocas já concluídas.
+
+No teste da v0.5.0 com 500 jogadores simulados e inventários cheios, a maior pausa por grupo foi de 1.064 ms com grupos de 5, 308 ms com grupos de 10 e 400 ms com grupos de 20. Por isso, a opção começa com grupos de 10. Com 500 pessoas, o último grupo começa 49 segundos lógicos depois do primeiro. Os tempos variam com o servidor.
+
 ### Random Laws
 
-Uma das 16 leis aparece ao fim da preparação. Ela vale para todos os sobreviventes. A cada intervalo fixo, o jogo sorteia outra lei entre as habilitadas. Com pelo menos duas opções, a lei anterior fica fora do próximo sorteio. Uma opção única se repete.
+Uma das 50 leis aparece ao fim da preparação. Ela vale para todos os sobreviventes. A cada intervalo fixo, o jogo sorteia outra lei entre as habilitadas. Com pelo menos duas opções, a lei anterior fica fora do próximo sorteio. Uma opção única se repete.
 
 A tolerância padrão de **5 segundos** faz parte do intervalo de 60 segundos. A barra mostra a lei, a tolerância e o tempo até a próxima mudança. A borda só diminui ao concluir uma rodada. `swap_now` encerra a rodada e sorteia a próxima lei. A pausa suspende a fiscalização e a retomada reinicia a leitura das estatísticas.
 
@@ -85,28 +95,62 @@ As condições são verificadas a cada tick após a tolerância. Ações registr
 
 | ID | Lei | O que causa eliminação |
 | --- | --- | --- |
-| 1 | Não pule | Incremento de `jump`. Quedas e empurrões por si só não contam. |
-| 2 | Não corra | Distância registrada em `sprint_one_cm`. Caminhar ou só apertar a tecla não basta. |
-| 3 | Não agache | Tempo registrado em `sneak_time`. |
-| 4 | Mão vazia | Qualquer item na mão principal. Outros slots são permitidos. |
-| 5 | Sem armadura | Qualquer peça nos slots de cabeça, peito, pernas ou pés. Guarde-as no inventário. |
-| 6 | Não cause dano | Aumento de `damage_dealt`. Um clique sem dano não conta. A atribuição de dano indireto depende da estatística vanilla. |
-| 7 | Não entre na água | A condição `is_in_water` da entidade fica verdadeira. Chuva e água adjacente ficam fora da regra. |
-| 8 | Não fique parado | Posição X/Y/Z idêntica por 100 ticks após a tolerância. Girar a câmera não conta. Qualquer deslocamento registrado, inclusive de veículo ou queda, reinicia o contador. |
-| 9 | Não solte itens | Incremento de `drop` ao soltar itens. A morte segue a eliminação normal. |
-| 10 | Não escale | Distância registrada em `climb_one_cm`, como ao subir escadas de mão. |
-| 11 | Não abra baús | Incremento de `open_chest`. Outros contêineres têm estatísticas próprias. |
-| 12 | Não durma | Incremento de `sleep_in_bed`. Clicar em uma cama sem conseguir dormir não basta. |
-| 13 | Não sofra dano | Aumento de `damage_taken`, inclusive por dano ambiental registrado. |
-| 14 | Mão secundária vazia | Qualquer item na mão secundária. A mão principal fica livre. |
-| 15 | Não pegue fogo | Condição `is_on_fire` verdadeira. O fogo do ambiente por si só não conta. |
-| 16 | Não caia | Distância registrada em `fall_one_cm`. A estatística depende da queda reconhecida pelo jogo. |
+| 1 | Não pule | Novo pulo registrado em `jump`. |
+| 2 | Não corra | Movimento registrado em `sprint_one_cm`. |
+| 3 | Não agache | Tempo agachado registrado em `sneak_time`. |
+| 4 | Mão vazia | Qualquer item na mão principal. |
+| 5 | Sem armadura | Uma peça equipada na cabeça, peito, pernas ou pés. |
+| 6 | Não cause dano | Aumento de `damage_dealt`. Um clique sem dano fica fora da regra. |
+| 7 | Não entre na água | Contato com água detectado por `is_in_water`. |
+| 8 | Não fique parado | Posição idêntica por 100 ticks. Girar a câmera não reinicia o contador. |
+| 9 | Não solte itens | Descarte registrado em `drop`. |
+| 10 | Não saia do chão | Estado `is_on_ground` falso, inclusive em quedas. |
+| 11 | Não abra baús | Abertura registrada em `open_chest`. |
+| 12 | Segure um item | Mão principal vazia. |
+| 13 | Não sofra dano | Aumento de `damage_taken`, inclusive ambiental. |
+| 14 | Mão secundária vazia | Qualquer item na mão secundária. |
+| 15 | Não pegue fogo | Estado `is_on_fire` verdadeiro. |
+| 16 | Não caia | Distância registrada em `fall_one_cm`. |
+| 17 | Não use bancadas | Interação registrada com uma bancada de trabalho. |
+| 18 | Não use fornalhas | Interação registrada com uma fornalha comum. |
+| 19 | Não nade | Distância registrada em `swim_one_cm`. |
+| 20 | Não navegue em barcos | Distância registrada em `boat_one_cm`. |
+| 21 | Não coma nem beba | Consumo registrado pelo avanço `consume_item`. |
+| 22 | Não coloque blocos | Colocação registrada pelo avanço `placed_block`. |
+| 23 | Mantenha distância | Outro sobrevivente a até 3 blocos, inclusive na mesma posição. |
+| 24 | Não fique sozinho | Nenhum outro sobrevivente a até 12 blocos. |
+| 25 | Não olhe para baixo | Inclinação de pelo menos 45° para baixo. |
+| 26 | Não olhe para cima | Inclinação de pelo menos 45° para cima. |
+| 27 | Não vire a câmera | Qualquer mudança de orientação após a tolerância. |
+| 28 | Não troque de slot | Mudança do slot selecionado após a tolerância. |
+| 29 | Alterne o slot a cada 5 s | Permanecer por 100 ticks no mesmo slot. |
+| 30 | Não selecione o primeiro slot | Selecionar o primeiro slot da barra. |
+| 31 | Só os três slots centrais | Selecionar um slot fora das posições 4, 5 e 6. |
+| 32 | Sem escudo nas mãos | Escudo em qualquer mão. |
+| 33 | Não segure espadas | Espada na mão principal. |
+| 34 | Não segure machados | Machado na mão principal. |
+| 35 | Não segure picaretas | Picareta na mão principal. |
+| 36 | Não segure arcos | Arco na mão principal. |
+| 37 | Não segure comida | Item com componente de alimento na mão principal. |
+| 38 | Não segure blocos de construção | Tábuas, troncos, terra, areia, cascalho, pedra, pedregulho ou ardósia na mão principal. |
+| 39 | Segure só um por vez | Pilha com pelo menos dois itens na mão principal. |
+| 40 | Deixe espaço na barra | Todos os nove slots da barra ocupados. |
+| 41 | Mantenha mais de 3 corações | Vida de 3 corações ou menos. |
+| 42 | Mantenha a fome acima de 6 | Alimentação de 6 pontos ou menos. |
+| 43 | Fique abaixo de Y 128 | Y igual ou superior a 128. |
+| 44 | Não desça de Y 0 | Y inferior a zero. |
+| 45 | Evite a borda | Entrar nos últimos 8 blocos da área da partida ou ultrapassar o limite. |
+| 46 | Não pise na grama | Bloco de grama logo abaixo dos pés. |
+| 47 | Não pise em pedra | Pedra logo abaixo dos pés. |
+| 48 | Não pise em madeira | Tábuas ou troncos logo abaixo dos pés. |
+| 49 | Sem teto baixo | Bloco a dois metros acima dos pés. |
+| 50 | Fique sob um bloco | Ar a dois metros acima dos pés. |
 
 ## Instalação e atualização
 
 Use **Java Edition 1.21.11** com formato de datapack 94.1. A partida exige de 2 a 500 pessoas e permite uma sessão por mundo. O anfitrião precisa de permissão para executar funções. Os demais jogadores usam `/trigger`.
 
-1. Baixe o [ZIP da v0.4.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
+1. Baixe o [ZIP da v0.5.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
 2. Em um mundo novo, importe o ZIP pela tela de datapacks e habilite-o. Em um mundo existente, faça um backup e copie o ZIP inteiro para `saves/<mundo>/datapacks/`. No servidor vanilla, use `<pasta-do-mundo>/datapacks/`.
 3. Para jogar em LAN, abra o mundo para a rede local. No mundo ou no servidor, execute os comandos abaixo.
 
@@ -228,7 +272,11 @@ As configurações gerais valem para os três modos. As leis e o relógio surpre
 | `/function minecraft_but:config/spread` | Alterna a distribuição inicial dos participantes pelo terreno. |
 | `/function minecraft_but:config/sound` | Alterna o som do aviso de troca. |
 | `/function minecraft_but:config/surprise` | Apenas Inventory Swap. Alterna entre sorteio oculto com aviso de 5 s e intervalo fixo com aviso configurável. |
-| `/function minecraft_but:config/laws` | Exibe o menu de leis. 1 indica habilitada e 0 indica desabilitada. |
+| `/function minecraft_but:config/laws` | Abre o menu de leis. 1 indica habilitada e 0 indica desabilitada. |
+| `/function minecraft_but:config/laws/page/1` até `/function minecraft_but:config/laws/page/5` | Mostram as páginas de dez leis cada. |
+| `/function minecraft_but:config/laws/all` | Habilita as 50 leis. |
+| `/function minecraft_but:config/groups` | Alterna a troca em grupos no Inventory Swap. |
+| `/function minecraft_but:config/set {key:"group_size",value:10}` | Ajusta o tamanho máximo do grupo entre 3 e 20. |
 | `/function minecraft_but:config/set_center` | Usa o X/Z do jogador que executa a função no Overworld. |
 | `/function minecraft_but:config/coordinates {x:120,z:-40}` | Define o centro por coordenadas inteiras. Cada eixo aceita de −29.980.000 a 29.980.000. |
 | `/function minecraft_but:config/set {key:"interval",value:45}` | Altera uma opção numérica. Neste exemplo, o intervalo passa a 45 segundos. |
@@ -248,13 +296,47 @@ Antes da partida, clique em uma lei no menu ou execute a função correspondente
 | `/function minecraft_but:config/laws/dry` | Não entre na água |
 | `/function minecraft_but:config/laws/move` | Não fique parado |
 | `/function minecraft_but:config/laws/drop` | Não solte itens |
-| `/function minecraft_but:config/laws/climb` | Não escale |
+| `/function minecraft_but:config/laws/ground` | Não saia do chão |
 | `/function minecraft_but:config/laws/chest` | Não abra baús |
-| `/function minecraft_but:config/laws/sleep` | Não durma |
+| `/function minecraft_but:config/laws/hold` | Segure um item |
 | `/function minecraft_but:config/laws/hurt` | Não sofra dano |
 | `/function minecraft_but:config/laws/offhand` | Mão secundária vazia |
 | `/function minecraft_but:config/laws/fire` | Não pegue fogo |
 | `/function minecraft_but:config/laws/fall` | Não caia |
+| `/function minecraft_but:config/laws/crafting` | Não use bancadas |
+| `/function minecraft_but:config/laws/furnace` | Não use fornalhas |
+| `/function minecraft_but:config/laws/swim` | Não nade |
+| `/function minecraft_but:config/laws/boat` | Não navegue em barcos |
+| `/function minecraft_but:config/laws/consume` | Não coma nem beba |
+| `/function minecraft_but:config/laws/place` | Não coloque blocos |
+| `/function minecraft_but:config/laws/near` | Mantenha distância |
+| `/function minecraft_but:config/laws/alone` | Não fique sozinho |
+| `/function minecraft_but:config/laws/look_down` | Não olhe para baixo |
+| `/function minecraft_but:config/laws/look_up` | Não olhe para cima |
+| `/function minecraft_but:config/laws/turn` | Não vire a câmera |
+| `/function minecraft_but:config/laws/slot_lock` | Não troque de slot |
+| `/function minecraft_but:config/laws/slot_move` | Alterne o slot a cada 5 s |
+| `/function minecraft_but:config/laws/first_slot` | Não selecione o primeiro slot |
+| `/function minecraft_but:config/laws/center_slot` | Só os três slots centrais |
+| `/function minecraft_but:config/laws/shield` | Sem escudo nas mãos |
+| `/function minecraft_but:config/laws/sword` | Não segure espadas |
+| `/function minecraft_but:config/laws/axe` | Não segure machados |
+| `/function minecraft_but:config/laws/pickaxe` | Não segure picaretas |
+| `/function minecraft_but:config/laws/bow` | Não segure arcos |
+| `/function minecraft_but:config/laws/food` | Não segure comida |
+| `/function minecraft_but:config/laws/blocks` | Não segure blocos de construção |
+| `/function minecraft_but:config/laws/stack` | Segure só um por vez |
+| `/function minecraft_but:config/laws/free_slot` | Deixe espaço na barra |
+| `/function minecraft_but:config/laws/health` | Mantenha mais de 3 corações |
+| `/function minecraft_but:config/laws/hunger` | Mantenha a fome acima de 6 |
+| `/function minecraft_but:config/laws/height` | Fique abaixo de Y 128 |
+| `/function minecraft_but:config/laws/depth` | Não desça de Y 0 |
+| `/function minecraft_but:config/laws/edge` | Evite a borda |
+| `/function minecraft_but:config/laws/grass` | Não pise na grama |
+| `/function minecraft_but:config/laws/stone` | Não pise em pedra |
+| `/function minecraft_but:config/laws/wood` | Não pise em madeira |
+| `/function minecraft_but:config/laws/sky` | Sem teto baixo |
+| `/function minecraft_but:config/laws/roof` | Fique sob um bloco |
 
 ### Valores dos presets com relógio fixo
 
@@ -265,7 +347,7 @@ Antes da partida, clique em uma lei no menu ou execute a função correspondente
 | `friends` | 300 s | 60 s | 360 s | 10 s | 256 | 20 | 32 |
 | `quick_test` | 15 s | 15 s | 30 s | 10 s | 128 | 8 | 32 |
 
-Os quatro presets definem `pvp=1`, `border=1`, `sound=1`, `surprise=1` e tolerância de 5 s. Só `large_event` ativa a distribuição inicial por padrão. Aplicar um preset substitui os ajustes individuais e preserva o centro e o modo. Em opções de ligar e desligar, **1** significa ligado e **0** desligado. Cada chamada alterna o valor.
+Os quatro presets desligam os grupos, restauram o tamanho 10 e definem `pvp=1`, `border=1`, `sound=1`, `surprise=1` e tolerância de 5 s. Só `large_event` ativa a distribuição inicial por padrão. Aplicar um preset substitui os ajustes individuais e preserva o centro e o modo. Em opções de ligar e desligar, **1** significa ligado e **0** desligado. Cada chamada alterna o valor.
 
 **Capacidade.** O padrão é 500. Para um evento, escolha o modo antes de aplicar `large_event`. Esse preset sugere 300 no Position Swap, 50 no Inventory Swap e 500 no Random Laws. O operador pode substituir qualquer sugestão usando `config/set` com `capacity` entre 2 e 500. A escolha considera o custo medido da rodada, especialmente ao transferir inventários completos.
 
@@ -342,7 +424,7 @@ Quando o registro estiver disponível, ele identifica a sessão, a rodada e os j
 ## Funções internas
 
 <details>
-<summary>Referência técnica das funções automáticas da v0.4.0</summary>
+<summary>Referência técnica das funções automáticas da v0.5.0</summary>
 
 Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas funções com o contexto da sessão, do jogador ou de uma macro. Para jogar, use os comandos públicos acima. Executar funções internas diretamente pode alterar a partida ou os itens.
 
@@ -376,6 +458,8 @@ Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas 
 | `core/clock/pad_seconds` | Acrescenta zero aos segundos de um dígito. |
 | `core/clock/prep` | Exibe o tempo de preparação. |
 | `core/clock/run` | Exibe o tempo até a troca. |
+| `core/distance` | Mede a distância ao centro para a borda e a lei de distância. |
+| `core/round/transfer` | Processa a transferência de uma rodada ou grupo. |
 | `core/round/start` | Valida sobreviventes, organiza a troca e finaliza a rodada. |
 | `core/round/pair` | Liga um integrante ao anterior na ordem sorteada. |
 | `core/round/finish` | Conta a rodada, reduz a borda e reinicia o relógio. |
@@ -397,6 +481,21 @@ Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas 
 | `modes/inventory_swap/copy` | Copia os 41 slots diretamente do doador. |
 | `modes/inventory_swap/close` | Usa o snapshot da última origem e confere o buffer antes de cada escrita. |
 | `modes/inventory_swap/verify` | Compara inventário e equipamentos com a origem. |
+| `modes/inventory_swap/groups/init` | Inicializa a opção desligada. |
+| `modes/inventory_swap/groups/reset` | Limpa as marcas de grupo e o temporizador. |
+| `modes/inventory_swap/groups/begin` | Marca os sobreviventes que aguardam transferência. |
+| `modes/inventory_swap/groups/next` | Calcula o tamanho e inicia o próximo grupo. |
+| `modes/inventory_swap/groups/select` | Sorteia participantes ainda pendentes. |
+| `modes/inventory_swap/groups/complete` | Marca o grupo como concluído e inicia a espera. |
+| `modes/inventory_swap/groups/tick` | Conta os 20 ticks de espera. |
+| `modes/inventory_swap/groups/alone` | Preserva o inventário do último jogador sem parceiro. |
+| `modes/inventory_swap/groups/finish` | Finaliza a rodada depois dos grupos. |
+| `config/value/group_size` | Valida o tamanho máximo dos grupos. |
+| `modes/random_laws/upgrade` | Atualiza o catálogo em mundos existentes. |
+| `modes/random_laws/rotation` | Compara a orientação do jogador. |
+| `modes/random_laws/event/consume` e `event/place` | Registram consumo e colocação durante a janela válida. |
+| `modes/random_laws/check/page1` até `check/page5` | Encaminham a verificação para a página da lei. |
+| `modes/random_laws/read/<lei>` | Lê valores ou estados individuais para regras de distância, altura, barra, vida, fome e orientação. |
 | `modes/random_laws/init` | Cria os contadores e habilita as leis na instalação. |
 | `modes/random_laws/clear` | Limpa os dados da lei vigente. |
 | `modes/random_laws/draw` | Seleciona uma lei e inicia a tolerância. |
@@ -433,12 +532,46 @@ O prefixo de cada caminho nesta tabela é `modes/random_laws/`. As funções can
 | Não entre na água | `candidate/dry` | `announce/dry` | `check/dry` | `violation/dry` | — |
 | Não fique parado | `candidate/move` | `announce/move` | `check/move` | `violation/move` | — |
 | Não solte itens | `candidate/drop` | `announce/drop` | `check/drop` | `violation/drop` | `baseline/drop` |
-| Não escale | `candidate/climb` | `announce/climb` | `check/climb` | `violation/climb` | `baseline/climb` |
+| Não saia do chão | `candidate/ground` | `announce/ground` | `check/ground` | `violation/ground` | — |
 | Não abra baús | `candidate/chest` | `announce/chest` | `check/chest` | `violation/chest` | `baseline/chest` |
-| Não durma | `candidate/sleep` | `announce/sleep` | `check/sleep` | `violation/sleep` | `baseline/sleep` |
+| Segure um item | `candidate/hold` | `announce/hold` | `check/hold` | `violation/hold` | — |
 | Não sofra dano | `candidate/hurt` | `announce/hurt` | `check/hurt` | `violation/hurt` | `baseline/hurt` |
 | Mão secundária vazia | `candidate/offhand` | `announce/offhand` | `check/offhand` | `violation/offhand` | — |
 | Não pegue fogo | `candidate/fire` | `announce/fire` | `check/fire` | `violation/fire` | — |
 | Não caia | `candidate/fall` | `announce/fall` | `check/fall` | `violation/fall` | `baseline/fall` |
+| Não use bancadas | `candidate/crafting` | `announce/crafting` | `check/crafting` | `violation/crafting` | `baseline/crafting` |
+| Não use fornalhas | `candidate/furnace` | `announce/furnace` | `check/furnace` | `violation/furnace` | `baseline/furnace` |
+| Não nade | `candidate/swim` | `announce/swim` | `check/swim` | `violation/swim` | `baseline/swim` |
+| Não navegue em barcos | `candidate/boat` | `announce/boat` | `check/boat` | `violation/boat` | `baseline/boat` |
+| Não coma nem beba | `candidate/consume` | `announce/consume` | `check/consume` | `violation/consume` | `baseline/consume` |
+| Não coloque blocos | `candidate/place` | `announce/place` | `check/place` | `violation/place` | `baseline/place` |
+| Mantenha distância | `candidate/near` | `announce/near` | `check/near` | `violation/near` | — |
+| Não fique sozinho | `candidate/alone` | `announce/alone` | `check/alone` | `violation/alone` | — |
+| Não olhe para baixo | `candidate/look_down` | `announce/look_down` | `check/look_down` | `violation/look_down` | — |
+| Não olhe para cima | `candidate/look_up` | `announce/look_up` | `check/look_up` | `violation/look_up` | — |
+| Não vire a câmera | `candidate/turn` | `announce/turn` | `check/turn` | `violation/turn` | — |
+| Não troque de slot | `candidate/slot_lock` | `announce/slot_lock` | `check/slot_lock` | `violation/slot_lock` | `baseline/slot_lock` |
+| Alterne o slot a cada 5 s | `candidate/slot_move` | `announce/slot_move` | `check/slot_move` | `violation/slot_move` | `baseline/slot_move` |
+| Não selecione o primeiro slot | `candidate/first_slot` | `announce/first_slot` | `check/first_slot` | `violation/first_slot` | — |
+| Só os três slots centrais | `candidate/center_slot` | `announce/center_slot` | `check/center_slot` | `violation/center_slot` | — |
+| Sem escudo nas mãos | `candidate/shield` | `announce/shield` | `check/shield` | `violation/shield` | — |
+| Não segure espadas | `candidate/sword` | `announce/sword` | `check/sword` | `violation/sword` | — |
+| Não segure machados | `candidate/axe` | `announce/axe` | `check/axe` | `violation/axe` | — |
+| Não segure picaretas | `candidate/pickaxe` | `announce/pickaxe` | `check/pickaxe` | `violation/pickaxe` | — |
+| Não segure arcos | `candidate/bow` | `announce/bow` | `check/bow` | `violation/bow` | — |
+| Não segure comida | `candidate/food` | `announce/food` | `check/food` | `violation/food` | — |
+| Não segure blocos de construção | `candidate/blocks` | `announce/blocks` | `check/blocks` | `violation/blocks` | — |
+| Segure só um por vez | `candidate/stack` | `announce/stack` | `check/stack` | `violation/stack` | — |
+| Deixe espaço na barra | `candidate/free_slot` | `announce/free_slot` | `check/free_slot` | `violation/free_slot` | — |
+| Mantenha mais de 3 corações | `candidate/health` | `announce/health` | `check/health` | `violation/health` | — |
+| Mantenha a fome acima de 6 | `candidate/hunger` | `announce/hunger` | `check/hunger` | `violation/hunger` | — |
+| Fique abaixo de Y 128 | `candidate/height` | `announce/height` | `check/height` | `violation/height` | — |
+| Não desça de Y 0 | `candidate/depth` | `announce/depth` | `check/depth` | `violation/depth` | — |
+| Evite a borda | `candidate/edge` | `announce/edge` | `check/edge` | `violation/edge` | — |
+| Não pise na grama | `candidate/grass` | `announce/grass` | `check/grass` | `violation/grass` | — |
+| Não pise em pedra | `candidate/stone` | `announce/stone` | `check/stone` | `violation/stone` | — |
+| Não pise em madeira | `candidate/wood` | `announce/wood` | `check/wood` | `violation/wood` | — |
+| Sem teto baixo | `candidate/sky` | `announce/sky` | `check/sky` | `violation/sky` | — |
+| Fique sob um bloco | `candidate/roof` | `announce/roof` | `check/roof` | `violation/roof` | — |
 
 </details>

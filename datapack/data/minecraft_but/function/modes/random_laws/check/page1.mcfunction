@@ -1,0 +1,10 @@
+execute if score #mb_rule mb matches 1 run function minecraft_but:modes/random_laws/check/jump
+execute if score #mb_rule mb matches 2 run function minecraft_but:modes/random_laws/check/sprint
+execute if score #mb_rule mb matches 3 run function minecraft_but:modes/random_laws/check/crouch
+execute if score #mb_rule mb matches 4 run function minecraft_but:modes/random_laws/check/empty_hand
+execute if score #mb_rule mb matches 5 run function minecraft_but:modes/random_laws/check/no_armor
+execute if score #mb_rule mb matches 6 run function minecraft_but:modes/random_laws/check/no_damage
+execute if score #mb_rule mb matches 7 run function minecraft_but:modes/random_laws/check/dry
+execute if score #mb_rule mb matches 8 run function minecraft_but:modes/random_laws/check/move
+execute if score #mb_rule mb matches 9 run function minecraft_but:modes/random_laws/check/drop
+execute if score #mb_rule mb matches 10 run function minecraft_but:modes/random_laws/check/ground

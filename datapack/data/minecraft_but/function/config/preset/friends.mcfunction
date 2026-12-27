@@ -12,6 +12,8 @@ scoreboard players set #mb_sound mb 1
 scoreboard players set #mb_capacity mb 500
 scoreboard players set #mb_grace mb 5
 scoreboard players set #mb_spacing mb 8
+scoreboard players set #mb_groups mb 0
+scoreboard players set #mb_group_size mb 10
 scoreboard players set #mb_quick mb 0
 scoreboard players set #mb_surprise mb 1
 scoreboard players operation #mb_size mb = #mb_initial mb
