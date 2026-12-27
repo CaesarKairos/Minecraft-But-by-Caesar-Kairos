@@ -1,0 +1,1 @@
+tellraw @s "0 Livre • 1 Inscrições • 2 Preparação • 3 Jogo • 4 Pausa • 5 Encerramento • 6 Recuperação. Use /trigger mb_join, /trigger mb_leave ou /trigger mb_watch. Operador: /execute as <jogador> run function minecraft_but:exclude ou minecraft_but:include."

@@ -1,0 +1,11 @@
+scoreboard players operation #mb_minutes mb = #mb_left mb
+scoreboard players operation #mb_minutes mb /= #mb_minute mb
+scoreboard players operation #mb_seconds mb = #mb_left mb
+scoreboard players operation #mb_seconds mb %= #mb_minute mb
+execute store result storage minecraft_but:args minutes int 1 run scoreboard players get #mb_minutes mb
+execute store result storage minecraft_but:args seconds int 1 run scoreboard players get #mb_seconds mb
+execute if score #mb_minutes mb matches ..9 run function minecraft_but:core/clock/pad_minutes with storage minecraft_but:args
+execute if score #mb_seconds mb matches ..9 run function minecraft_but:core/clock/pad_seconds with storage minecraft_but:args
+execute if score #mb_state mb matches 2 run function minecraft_but:core/clock/prep with storage minecraft_but:args
+execute if score #mb_state mb matches 3 run function minecraft_but:core/clock/run with storage minecraft_but:args
+title @a[tag=mb_member] actionbar ["Vivos: ", {"score": {"name": "#mb_count", "objective": "mb"}}, " | Rodada: ", {"score": {"name": "#mb_round", "objective": "mb"}}, " | ", {"nbt": "mode", "storage": "minecraft_but:meta"}]

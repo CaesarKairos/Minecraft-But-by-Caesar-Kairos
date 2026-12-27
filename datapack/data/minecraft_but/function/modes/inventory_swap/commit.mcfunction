@@ -1,0 +1,168 @@
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:0b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:0b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:0b}] store success score #mb_ok mb run item replace entity @s hotbar.0 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:0b}] store success score #mb_ok mb run item replace entity @s hotbar.0 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:1b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:1b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:1b}] store success score #mb_ok mb run item replace entity @s hotbar.1 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:1b}] store success score #mb_ok mb run item replace entity @s hotbar.1 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:2b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:2b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:2b}] store success score #mb_ok mb run item replace entity @s hotbar.2 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:2b}] store success score #mb_ok mb run item replace entity @s hotbar.2 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:3b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:3b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:3b}] store success score #mb_ok mb run item replace entity @s hotbar.3 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:3b}] store success score #mb_ok mb run item replace entity @s hotbar.3 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:4b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:4b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:4b}] store success score #mb_ok mb run item replace entity @s hotbar.4 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:4b}] store success score #mb_ok mb run item replace entity @s hotbar.4 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:5b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:5b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:5b}] store success score #mb_ok mb run item replace entity @s hotbar.5 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:5b}] store success score #mb_ok mb run item replace entity @s hotbar.5 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:6b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:6b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:6b}] store success score #mb_ok mb run item replace entity @s hotbar.6 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:6b}] store success score #mb_ok mb run item replace entity @s hotbar.6 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:7b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:7b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:7b}] store success score #mb_ok mb run item replace entity @s hotbar.7 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:7b}] store success score #mb_ok mb run item replace entity @s hotbar.7 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:8b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:8b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:8b}] store success score #mb_ok mb run item replace entity @s hotbar.8 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:8b}] store success score #mb_ok mb run item replace entity @s hotbar.8 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:9b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:9b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:9b}] store success score #mb_ok mb run item replace entity @s inventory.0 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:9b}] store success score #mb_ok mb run item replace entity @s inventory.0 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:10b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:10b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:10b}] store success score #mb_ok mb run item replace entity @s inventory.1 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:10b}] store success score #mb_ok mb run item replace entity @s inventory.1 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:11b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:11b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:11b}] store success score #mb_ok mb run item replace entity @s inventory.2 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:11b}] store success score #mb_ok mb run item replace entity @s inventory.2 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:12b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:12b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:12b}] store success score #mb_ok mb run item replace entity @s inventory.3 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:12b}] store success score #mb_ok mb run item replace entity @s inventory.3 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:13b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:13b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:13b}] store success score #mb_ok mb run item replace entity @s inventory.4 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:13b}] store success score #mb_ok mb run item replace entity @s inventory.4 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:14b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:14b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:14b}] store success score #mb_ok mb run item replace entity @s inventory.5 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:14b}] store success score #mb_ok mb run item replace entity @s inventory.5 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:15b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:15b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:15b}] store success score #mb_ok mb run item replace entity @s inventory.6 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:15b}] store success score #mb_ok mb run item replace entity @s inventory.6 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:16b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:16b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:16b}] store success score #mb_ok mb run item replace entity @s inventory.7 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:16b}] store success score #mb_ok mb run item replace entity @s inventory.7 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:17b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:17b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:17b}] store success score #mb_ok mb run item replace entity @s inventory.8 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:17b}] store success score #mb_ok mb run item replace entity @s inventory.8 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:18b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:18b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:18b}] store success score #mb_ok mb run item replace entity @s inventory.9 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:18b}] store success score #mb_ok mb run item replace entity @s inventory.9 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:19b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:19b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:19b}] store success score #mb_ok mb run item replace entity @s inventory.10 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:19b}] store success score #mb_ok mb run item replace entity @s inventory.10 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:20b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:20b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:20b}] store success score #mb_ok mb run item replace entity @s inventory.11 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:20b}] store success score #mb_ok mb run item replace entity @s inventory.11 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:21b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:21b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:21b}] store success score #mb_ok mb run item replace entity @s inventory.12 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:21b}] store success score #mb_ok mb run item replace entity @s inventory.12 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:22b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:22b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:22b}] store success score #mb_ok mb run item replace entity @s inventory.13 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:22b}] store success score #mb_ok mb run item replace entity @s inventory.13 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:23b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:23b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:23b}] store success score #mb_ok mb run item replace entity @s inventory.14 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:23b}] store success score #mb_ok mb run item replace entity @s inventory.14 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:24b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:24b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:24b}] store success score #mb_ok mb run item replace entity @s inventory.15 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:24b}] store success score #mb_ok mb run item replace entity @s inventory.15 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:25b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:25b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:25b}] store success score #mb_ok mb run item replace entity @s inventory.16 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:25b}] store success score #mb_ok mb run item replace entity @s inventory.16 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:26b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:26b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:26b}] store success score #mb_ok mb run item replace entity @s inventory.17 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:26b}] store success score #mb_ok mb run item replace entity @s inventory.17 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:27b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:27b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:27b}] store success score #mb_ok mb run item replace entity @s inventory.18 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:27b}] store success score #mb_ok mb run item replace entity @s inventory.18 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:28b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:28b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:28b}] store success score #mb_ok mb run item replace entity @s inventory.19 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:28b}] store success score #mb_ok mb run item replace entity @s inventory.19 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:29b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:29b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:29b}] store success score #mb_ok mb run item replace entity @s inventory.20 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:29b}] store success score #mb_ok mb run item replace entity @s inventory.20 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:30b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:30b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:30b}] store success score #mb_ok mb run item replace entity @s inventory.21 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:30b}] store success score #mb_ok mb run item replace entity @s inventory.21 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:31b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:31b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:31b}] store success score #mb_ok mb run item replace entity @s inventory.22 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:31b}] store success score #mb_ok mb run item replace entity @s inventory.22 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:32b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:32b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:32b}] store success score #mb_ok mb run item replace entity @s inventory.23 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:32b}] store success score #mb_ok mb run item replace entity @s inventory.23 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:33b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:33b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:33b}] store success score #mb_ok mb run item replace entity @s inventory.24 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:33b}] store success score #mb_ok mb run item replace entity @s inventory.24 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:34b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:34b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:34b}] store success score #mb_ok mb run item replace entity @s inventory.25 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:34b}] store success score #mb_ok mb run item replace entity @s inventory.25 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:35b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:35b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:35b}] store success score #mb_ok mb run item replace entity @s inventory.26 from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:35b}] store success score #mb_ok mb run item replace entity @s inventory.26 with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:100b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:100b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:100b}] store success score #mb_ok mb run item replace entity @s armor.feet from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:100b}] store success score #mb_ok mb run item replace entity @s armor.feet with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:101b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:101b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:101b}] store success score #mb_ok mb run item replace entity @s armor.legs from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:101b}] store success score #mb_ok mb run item replace entity @s armor.legs with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:102b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:102b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:102b}] store success score #mb_ok mb run item replace entity @s armor.chest from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:102b}] store success score #mb_ok mb run item replace entity @s armor.chest with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:103b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:103b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:103b}] store success score #mb_ok mb run item replace entity @s armor.head from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:103b}] store success score #mb_ok mb run item replace entity @s armor.head with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:-106b}] run data modify entity @e[type=item_display,tag=mb_buffer,limit=1] item set from storage minecraft_but:round record.p$(donor).items[{Slot:-106b}]
+$execute if data storage minecraft_but:round record.p$(donor).items[{Slot:-106b}] store success score #mb_ok mb run item replace entity @s weapon.offhand from entity @e[type=item_display,tag=mb_buffer,limit=1] contents
+$execute unless data storage minecraft_but:round record.p$(donor).items[{Slot:-106b}] store success score #mb_ok mb run item replace entity @s weapon.offhand with minecraft:air
+execute if score #mb_ok mb matches 0 run return 0
+$data modify storage minecraft_but:round verify set from storage minecraft_but:round record.p$(donor).items
+execute store success score #mb_changed mb run data modify storage minecraft_but:round verify set from entity @s Inventory
+data remove storage minecraft_but:round verify
+execute if score #mb_changed mb matches 1 run scoreboard players set #mb_ok mb 0

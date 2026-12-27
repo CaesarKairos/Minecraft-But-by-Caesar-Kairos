@@ -1,0 +1,14 @@
+execute unless score #mb_state mb matches 0..1 run return run tellraw @s "Ação indisponível nesta fase."
+scoreboard players set #mb_prep mb 300
+scoreboard players set #mb_interval mb 60
+scoreboard players set #mb_warning mb 10
+scoreboard players set #mb_border mb 1
+scoreboard players set #mb_initial mb 1200
+scoreboard players set #mb_step mb 50
+scoreboard players set #mb_minimum mb 50
+scoreboard players set #mb_pvp mb 1
+scoreboard players set #mb_spread mb 0
+scoreboard players set #mb_sound mb 1
+scoreboard players set #mb_capacity mb 20
+scoreboard players operation #mb_size mb = #mb_initial mb
+function minecraft_but:config/show
