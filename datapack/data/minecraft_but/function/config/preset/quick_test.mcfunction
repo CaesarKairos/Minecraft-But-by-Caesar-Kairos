@@ -9,7 +9,9 @@ scoreboard players set #mb_minimum mb 32
 scoreboard players set #mb_pvp mb 1
 scoreboard players set #mb_spread mb 0
 scoreboard players set #mb_sound mb 1
-scoreboard players set #mb_capacity mb 20
+scoreboard players set #mb_capacity mb 500
+scoreboard players set #mb_grace mb 5
+scoreboard players set #mb_spacing mb 8
 scoreboard players set #mb_quick mb 1
 scoreboard players set #mb_surprise mb 1
 scoreboard players operation #mb_size mb = #mb_initial mb

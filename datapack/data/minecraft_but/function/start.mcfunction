@@ -25,6 +25,7 @@ scoreboard players set #mb_id mb 0
 team modify mb_game friendlyFire false
 team join mb_game @a[tag=mb_member]
 execute as @a[tag=mb_member] run function minecraft_but:core/activate
+scoreboard players operation #mb_previous_count mb = #mb_count mb
 scoreboard players reset @a mb_join
 scoreboard players reset @a mb_leave
 bossbar set minecraft_but:clock players @a[tag=mb_member]

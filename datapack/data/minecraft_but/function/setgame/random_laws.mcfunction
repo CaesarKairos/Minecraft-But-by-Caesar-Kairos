@@ -1,0 +1,5 @@
+execute unless score #mb_state mb matches 0..1 run return run tellraw @s "Ação indisponível nesta fase."
+function minecraft_but:modes/random_laws/clear
+scoreboard players set #mb_mode mb 3
+data modify storage minecraft_but:meta mode set value "Random Laws"
+tellraw @s "Random Laws selecionado."

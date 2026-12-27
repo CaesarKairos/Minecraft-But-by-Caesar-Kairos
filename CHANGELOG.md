@@ -1,3 +1,11 @@
+# 0.4.0
+
+- Random Laws com 16 leis configuráveis, sorteio sem repetição imediata, tolerância e eliminação por infração.
+- Capacidade configurável de 2 a 500 e preset large_event com valores sugeridos por modo.
+- Pareamento por ordem aleatória em uma passagem. Transferência de inventários em ordem inversa, com snapshots e verificação dos 41 slots.
+- Validação de destinos e correção do deslocamento de meio bloco em coordenadas inteiras.
+- Verificação do limite de comandos antes de iniciar uma transferência. Os resultados de carga e limitações constam no README.
+
 # 0.3.0
 
 - Inventory Swap usa intervalos surpresa de 1 a 5 minutos e aviso de 5 segundos. O preset rápido sorteia 10 a 20 segundos.

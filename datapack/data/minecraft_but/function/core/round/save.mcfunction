@@ -1,3 +1,4 @@
+$execute if data storage minecraft_but:round record.p$(id) run return run scoreboard players set #mb_ok mb 0
 $data modify storage minecraft_but:round record.p$(id) set value {donor:$(donor)}
 $execute unless data storage minecraft_but:round record.p$(id) run return run scoreboard players set #mb_ok mb 0
 $data modify storage minecraft_but:round record.p$(id).uuid set from entity @s UUID

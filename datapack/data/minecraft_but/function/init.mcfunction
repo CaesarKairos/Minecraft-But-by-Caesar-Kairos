@@ -9,6 +9,9 @@ scoreboard objectives add mb_session dummy
 scoreboard objectives add mb_last dummy
 scoreboard objectives add mb_x dummy
 scoreboard objectives add mb_z dummy
+scoreboard objectives add mb_order dummy
+scoreboard objectives add mb_still dummy
+scoreboard objectives add mb_moved dummy
 team add mb_game
 bossbar add minecraft_but:clock "Minecraft, But..."
 scoreboard players set #mb_state mb 0

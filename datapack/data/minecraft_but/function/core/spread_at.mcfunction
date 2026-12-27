@@ -1,1 +1,1 @@
-$return run execute in minecraft:overworld run spreadplayers $(x) $(z) 8 $(half) false @a[tag=mb_member]
+$return run execute in minecraft:overworld run spreadplayers $(x) $(z) $(spacing) $(half) false @a[tag=mb_member]

@@ -10,4 +10,6 @@ execute if data storage minecraft_but:meta {key:"initial"} run return run functi
 execute if data storage minecraft_but:meta {key:"step"} run return run function minecraft_but:config/value/step
 execute if data storage minecraft_but:meta {key:"minimum"} run return run function minecraft_but:config/value/minimum
 execute if data storage minecraft_but:meta {key:"capacity"} run return run function minecraft_but:config/value/capacity
+execute if data storage minecraft_but:meta {key:"grace"} run return run function minecraft_but:config/value/grace
+execute if data storage minecraft_but:meta {key:"spacing"} run return run function minecraft_but:config/value/spacing
 tellraw @s "Chave inválida."

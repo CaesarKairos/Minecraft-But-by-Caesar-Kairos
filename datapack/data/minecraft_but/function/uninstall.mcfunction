@@ -14,8 +14,25 @@ scoreboard objectives remove mb_last
 scoreboard objectives remove mb_x
 scoreboard objectives remove mb_z
 scoreboard objectives remove mb_excluded
+scoreboard objectives remove mb_jump
+scoreboard objectives remove mb_sprint
+scoreboard objectives remove mb_crouch
+scoreboard objectives remove mb_no_damage
+scoreboard objectives remove mb_drop
+scoreboard objectives remove mb_climb
+scoreboard objectives remove mb_chest
+scoreboard objectives remove mb_sleep
+scoreboard objectives remove mb_hurt
+scoreboard objectives remove mb_fall
+scoreboard objectives remove mb_order
+scoreboard objectives remove mb_still
+scoreboard objectives remove mb_moved
 data remove storage minecraft_but:meta ready
 data remove storage minecraft_but:meta mode
 data remove storage minecraft_but:meta exclusions
 data remove storage minecraft_but:meta surprise
+data remove storage minecraft_but:meta laws
+data remove storage minecraft_but:meta rule
+data remove storage minecraft_but:args minutes
+data remove storage minecraft_but:args seconds
 tellraw @s "Remova o ZIP antes do próximo /reload."

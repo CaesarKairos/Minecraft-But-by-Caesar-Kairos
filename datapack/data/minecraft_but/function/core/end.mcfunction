@@ -2,6 +2,7 @@ scoreboard players set #mb_state mb 5
 bossbar set minecraft_but:clock players
 title @a[tag=mb_member] reset
 execute as @a[tag=mb_member] run function minecraft_but:core/restore
+function minecraft_but:modes/random_laws/clear
 team empty mb_game
 scoreboard players reset @a mb_join
 scoreboard players reset @a mb_watch
