@@ -1,4 +1,5 @@
 execute unless score #mb_state mb matches 0..1 run return run tellraw @s "Ação indisponível nesta fase."
+scoreboard players set #mb_training mb 0
 scoreboard players set #mb_prep mb 15
 scoreboard players set #mb_interval mb 15
 scoreboard players set #mb_warning mb 10

@@ -1,5 +1,7 @@
 execute unless score #mb_state mb matches 1..4 run return run tellraw @s "Ação indisponível nesta fase."
 execute unless entity @s[type=player] run return run tellraw @s "Use /execute as <jogador> run function minecraft_but:exclude"
+execute if score #mb_mode mb matches 6 if entity @s[tag=mb_live] run tellraw @s "A exclusão elimina a dupla inteira."
+execute if score #mb_mode mb matches 6..7 if entity @s[tag=mb_live] run function minecraft_but:core/pairs/abandon
 execute if entity @s[tag=mb_member] run title @s reset
 execute if entity @s[tag=mb_member] run function minecraft_but:core/restore
 scoreboard players operation @s mb_excluded = #mb_session mb

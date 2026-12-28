@@ -17,9 +17,33 @@ with zipfile.ZipFile(archive) as pack:
             assert target in functions, (name,target)
     slots = re.findall(r'item replace entity @s (\S+) from entity',functions['modes/inventory_swap/copy'])
     assert len(set(slots)) == len(slots) == 41
-    assert 'v0.6.0' in functions['version']
-    for name in ('position_swap','inventory_swap','random_laws','random_inventory','hot_potato'):
+    assert 'v0.7.0' in functions['version']
+    for name in ('position_swap','inventory_swap','random_laws','random_inventory','hot_potato','linked_fate','shared_vault'):
         assert 'setgame/'+name in functions['menu']
+    assert not any(name.startswith('lab/') for name in functions)
+    assert 'setgame/global_inventory' not in functions
+    assert 'mb_mode mb 6' in functions['setgame/linked_fate']
+    assert 'mb_mode mb 7' in functions['setgame/shared_vault']
+    assert 'mb_training mb 0' in functions['config/preset/default']
+    assert 'mb_mode mb matches 6..7' in functions['core/round/start']
+    assert 'mb_mode mb matches 6..7' in functions['core/game']
+    assert 'mb_group' in functions['core/restore']
+    assert 'mb_partner' in functions['core/restore']
+    start = functions['start']
+    assert start.index('core/spread') < start.index('core/pairs/prepare') < start.index('mb_state mb 2')
+    prepare = functions['core/pairs/prepare']
+    assert prepare.index('sort=random') < prepare.index('pairs/safe') < prepare.index('pairs/move')
+    assert 'tp @s ' in functions['core/pairs/teleport']
+    assert 'kill @s' in functions['core/pairs/propagate']
+    assert 'kill @a' not in functions['core/pairs/propagate']
+    assert 'core/lose' in functions['core/pairs/propagate']
+    assert 'mb_practice mb matches 1' in functions['core/pairs/result']
+    assert 'mb_consent' in functions['core/pairs/validate']
+    assert 'mb_consent' in functions['modes/shared_vault/tick']
+    assert 'stock.s$(session).g$(group)' in functions['modes/shared_vault/deposit_stack']
+    assert 'stock.s$(session).g$(group)' in functions['modes/shared_vault/take_stack']
+    assert 'equipment.offhand' in functions['modes/shared_vault/take_stack']
+    assert 'mb_changed' in functions['admin/reclaim']
     registry=json.loads(Path('tools/items-1.21.11.json').read_text())
     assert len(registry)==1504 and 'air' not in registry
     for profile,expected in [('full',1504),('filtered',1400)]:
@@ -178,3 +202,16 @@ for n in range(2,501):
         if percent==20:
             assert count==(n+4)//5
 print('49401 carrier counts checked')
+
+
+pairs_rng = random.Random(7)
+for size in range(2,501,2):
+    participants = list(range(1,size+1))
+    pairs_rng.shuffle(participants)
+    partners = {}
+    for mover,anchor in zip(participants[::2],participants[1::2]):
+        partners[mover] = anchor
+        partners[anchor] = mover
+    assert len(partners)==size
+    assert all(partner!=player and partners[partner]==player for player,partner in partners.items())
+print('250 even populations checked')

@@ -1,12 +1,12 @@
 # Minecraft, But... — by Caesar Kairos
 
-**Minecraft Java Edition 1.21.11 · v0.6.0 · Survival multiplayer**
+**Minecraft Java Edition 1.21.11 · v0.7.0 · Survival multiplayer**
 
 [**Baixar o datapack (.zip)**](dist/Minecraft-But-by-Caesar-Kairos.zip) · [Como jogar](#como-jogar) · [Todos os comandos](COMANDOS.md) · [Testes e resultados](TESTES.md) · [Versões publicadas](https://github.com/CaesarKairos/Minecraft-But-by-Caesar-Kairos/releases)
 
 Você passou cinco minutos preparando uma armadilha de lava. Faltam três segundos para a troca. **Quem vai aparecer no seu lugar?**
 
-Escolha um dos cinco desafios, chame os amigos e tente ser o último a sobreviver. Basta instalar o datapack no mundo. Ninguém precisa de mods.
+Escolha um dos seis desafios e chame os amigos. Em Linked Fate, a última dupla viva vence. Basta instalar o datapack no mundo. Ninguém precisa de mods.
 
 [![Random Laws anuncia a lei Não pule no centro da tela. A barra superior marca cinco segundos de tolerância.](assets/screenshots/17-lei-anuncio.png)](assets/screenshots/17-lei-anuncio.png)
 
@@ -18,22 +18,23 @@ Escolha um dos cinco desafios, chame os amigos e tente ser o último a sobrevive
 | [Inventory Swap](#inventory-swap) | Seus 41 slots vão para outra pessoa. Você recebe os de alguém do grupo. | Guarde seus melhores itens num baú antes da surpresa. |
 | [Random Laws](#random-laws) | Uma das 50 leis vale para todo mundo. | Se sair **Não pule**, encontre outro jeito de subir a montanha. |
 | [Random Inventory](#random-inventory) | Seus itens desaparecem e o jogo sorteia novas pilhas. | Monte um plano com o que cair na barra rápida. |
+| [Linked Fate](#linked-fate) | A morte de um jogador elimina a dupla inteira. | Salve seu parceiro, mesmo que ele esteja do outro lado do mapa. |
 | [Hot Potato](#hot-potato) | Quem estiver com a maldição quando o relógio zerar perde. | Chegue perto de alguém, passe a maldição e corra. |
 
 ## Como jogar
 
 1. Baixe o [ZIP](dist/Minecraft-But-by-Caesar-Kairos.zip) e coloque-o inteiro na pasta `datapacks` do mundo. Abra o mundo em LAN ou use um servidor Java vanilla.
 2. Como operador, execute `/reload` e `/function minecraft_but:menu`. Escolha um desafio, clique em **Configurar** e selecione `quick_test` para começar com 15 segundos de preparação. Abra as inscrições.
-3. Cada jogador em Survival no Overworld entra com `/trigger mb_join set 1`. No **Random Inventory**, use `/trigger mb_confirm set 1` para aceitar a perda dos itens.
-4. Com pelo menos dois inscritos, execute `/function minecraft_but:start`.
+3. Cada jogador em Survival no Overworld entra com `/trigger mb_join set 1`. No **Random Inventory**, use `/trigger mb_confirm set 1` para aceitar a perda dos itens. O **Shared Vault** também exige confirmação e inventário vazio.
+4. Execute `/function minecraft_but:start` com pelo menos dois inscritos. Nos modos de dupla, reúna quatro ou mais jogadores em número par ou ative o treino para dois.
 
 | Seleção do desafio | Configuração e presets |
 | --- | --- |
-| [![Menu principal com os cinco modos e os controles de partida](assets/screenshots/menu-v060.png)](assets/screenshots/menu-v060.png) | [![Menu com presets, borda, relógio surpresa e troca em grupos](assets/screenshots/config-v060.png)](assets/screenshots/config-v060.png) |
+| [![Menu com os seis desafios e o cofre experimental](assets/screenshots/menu-v070.png)](assets/screenshots/menu-v070.png) | [![Menu com presets, borda, relógio surpresa e troca em grupos](assets/screenshots/config-v060.png)](assets/screenshots/config-v060.png) |
 
 [Instalação e atualização](COMANDOS.md#instalação-e-atualização) · [Iniciar pelo chat](COMANDOS.md#primeira-partida) · [Comandos do operador](COMANDOS.md#comandos-do-operador)
 
-## Os cinco desafios
+## Os seis desafios
 
 ### Position Swap
 
@@ -81,6 +82,28 @@ A cada rodada, o jogo apaga os itens que você carrega, esvazia a armadura e a m
 
 As chamas entregam quem está com a maldição. Por padrão, **20% dos sobreviventes** começam com ela. Chegue a **2 blocos** ou menos de outro jogador para passar a maldição. Durante **3 segundos**, nenhum dos dois pode passar ou receber a maldição.
 
+### Linked Fate
+
+| [Reunião da dupla](assets/screenshots/duos-join.png) | Duas duplas vivas | Vitória |
+| --- | --- | --- |
+| [![Visitante aparece no mesmo ponto que Captura, com o nome do parceiro no chat](assets/screenshots/duos-join.png)](assets/screenshots/duos-join.png) | [![Visitante e o HUD com duas duplas vivas](assets/screenshots/duos-hud.png)](assets/screenshots/duos-hud.png) | [![Jade e Nilo morrem e o chat anuncia a vitória de Captura e Visitante](assets/screenshots/duos-result.png)](assets/screenshots/duos-result.png) |
+
+Você está quase vencendo. Seu parceiro está na beira de um penhasco. **Se ele cair e morrer, você também morre.**
+
+O jogo sorteia as duplas e leva um jogador até o outro antes da preparação. O parceiro fica no lugar. Cada um conserva seus itens e sua vida. Se alguém abandonar a partida, a dupla sai da disputa.
+
+Jogue com **4 ou mais pessoas, em número par**. Para treinar em dupla, escolha o preset e depois use `/function minecraft_but:config/training`. [Regras das duplas](COMANDOS.md#linked-fate).
+
+## Em desenvolvimento
+
+| Depósito no cofre experimental | Retirada pelo parceiro |
+| --- | --- |
+| [![Visitante deposita a pilha e o chat avisa a dupla](assets/screenshots/vault-deposit.png)](assets/screenshots/vault-deposit.png) | [![Cinco diamantes na mão secundária de Captura](assets/screenshots/vault-take.png)](assets/screenshots/vault-take.png) |
+
+**Shared Vault** é um cofre experimental para duas pessoas. Guarde a pilha da mão principal com `/trigger mb_deposit set 1`. Seu parceiro pode retirá-la na mão secundária com `/trigger mb_take set 1`. Os dois continuam com inventários individuais. Para jogar, use uma cópia de teste e confirme a inscrição com `/trigger mb_confirm set 1`.
+
+[Como usar e recuperar uma pilha](COMANDOS.md#shared-vault-experimental) · [Por que o espelhamento de inventários ficou fora do ZIP](TESTES.md#inventários-compartilhados)
+
 ## Monte a sua partida
 
 - **Com amigos** · Use `friends` para jogar numa área menor. A borda virtual encolhe a cada rodada.
@@ -100,9 +123,11 @@ Use **Minecraft Java Edition 1.21.11** com o datapack no formato 94.1. Para joga
 | Random Laws | 2 a 500 | 500 |
 | Random Inventory | 2 a 500 | 500 |
 | Hot Potato | 2 a 500 | 500 |
+| Linked Fate | 4 a 500, pares · treino com 2 | 500 |
+| Shared Vault experimental | 4 a 500, pares · treino com 2 | 500 |
 
-Os testes de carga usaram jogadores simulados. Para ver exemplos de partidas, medições dos cinco modos e limites observados, consulte [Testes e resultados](TESTES.md).
+Os testes de carga usaram jogadores simulados. Para ver exemplos de partidas, medições e limites observados, consulte [Testes e resultados](TESTES.md).
 
-*Capturas das versões 0.5.0 e 0.6.0 no Minecraft Java 1.21.11, com um jogador local e um participante simulado. Clique nas imagens para ampliar.*
+*Capturas das versões 0.5.0 a 0.7.0 no Minecraft Java 1.21.11, com um jogador local e até três participantes simulados. Clique nas imagens para ampliar.*
 
 **Vai publicar um vídeo?** Cite **Caesar Kairos** no vídeo ou na descrição. [Licença](LICENSE).

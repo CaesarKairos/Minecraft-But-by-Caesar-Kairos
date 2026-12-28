@@ -1,4 +1,10 @@
 execute unless score #mb_state mb matches 0 run return run tellraw @s "Ação indisponível nesta fase."
+execute if score #mb_stock mb matches 1.. run return 0
+execute if data storage minecraft_but:vault blocked run return 0
+data remove storage minecraft_but:meta v7
+data remove storage minecraft_but:args group
+data remove storage minecraft_but:args partner
+data remove storage minecraft_but:args session
 execute if entity @a[tag=mb_restore] run return run tellraw @s "Aguarde a restauração dos jogadores."
 bossbar remove minecraft_but:clock
 team remove mb_game
@@ -36,6 +42,11 @@ scoreboard objectives remove mb_measure
 scoreboard objectives remove mb_order
 scoreboard objectives remove mb_still
 scoreboard objectives remove mb_moved
+scoreboard objectives remove mb_partner
+scoreboard objectives remove mb_group
+scoreboard objectives remove mb_roster
+scoreboard objectives remove mb_take
+scoreboard objectives remove mb_deposit
 data remove storage minecraft_but:meta v6
 data remove storage minecraft_but:meta ready
 data remove storage minecraft_but:meta mode

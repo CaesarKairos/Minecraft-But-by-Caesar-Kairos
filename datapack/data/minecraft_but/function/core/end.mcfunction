@@ -1,4 +1,12 @@
 scoreboard players set #mb_state mb 5
+execute if score #mb_mode mb matches 7 if score #mb_stock mb matches 1.. run tellraw @a[tag=mb_member] ["Pilha pendente. Guarde o número da sessão ", {"score": {"name": "#mb_session", "objective": "mb"}}, " e da dupla para recuperação pelo operador."]
+scoreboard players reset * mb_roster
+scoreboard players set #mb_duos mb 0
+scoreboard players set #mb_expected mb 0
+scoreboard players set #mb_practice mb 0
+data remove storage minecraft_but:args partner
+data remove storage minecraft_but:args group
+data remove storage minecraft_but:args session
 bossbar set minecraft_but:clock players
 title @a[tag=mb_member] reset
 title @a[tag=mb_member] actionbar ""

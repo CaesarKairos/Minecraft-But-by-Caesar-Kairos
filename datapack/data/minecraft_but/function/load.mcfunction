@@ -1,5 +1,6 @@
 execute unless data storage minecraft_but:meta ready run function minecraft_but:init
 execute unless data storage minecraft_but:meta exclusions run function minecraft_but:core/exclusions
+execute unless data storage minecraft_but:meta v7 run function minecraft_but:core/upgrade7
 execute unless data storage minecraft_but:meta v6 run function minecraft_but:core/upgrade6
 execute unless data storage minecraft_but:meta surprise run function minecraft_but:core/surprise_init
 execute unless data storage minecraft_but:meta laws run function minecraft_but:modes/random_laws/init

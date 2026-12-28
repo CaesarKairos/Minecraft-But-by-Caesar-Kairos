@@ -14,6 +14,8 @@ Os testes de carga usaram jogadores simulados no servidor vanilla de Minecraft J
 | Random Inventory | 0.6.0 | Substituição simultânea por 36 pilhas | 15.619 | 7.608 ms |
 | Hot Potato | 0.6.0 | 100 transferências no mesmo tick | 2.071 | 135 ms |
 | Hot Potato | 0.6.0 | Expiração e eliminação dos portadores | 1.185 | 369 ms |
+| Linked Fate | 0.7.0 | Início com 250 duplas | 28.937 | 1.219 ms |
+| Shared Vault experimental | 0.7.0 | Retirada simultânea em 250 duplas | 10.584 | 870 ms |
 
 Com 20 TPS, um tick dura 50 ms. Nos dois modos de inventário, os grupos distribuem o trabalho por vários ticks. Ainda podem ocorrer pausas. Os números por grupo estão nas seções de Random Inventory (v0.6.0) e Inventory Swap (v0.5.0).
 
@@ -28,8 +30,114 @@ Use uma cópia do mundo com dois jogadores em Survival no Overworld. Prepare uma
 | Random Laws | Antes de abrir as inscrições, deixe só a lei **Não pule** ligada em `/function minecraft_but:config/laws`. | Pule durante a tolerância. Depois que a barra mostrar **Lei ativa**, pule de novo. Só o segundo salto elimina. |
 | Random Inventory | Usem itens descartáveis e confirmem com `/trigger mb_confirm set 1`. | Com os valores padrão, cada jogador recebe nove pilhas. Armadura e mão secundária ficam vazias. |
 | Hot Potato | Fiquem separados até aparecerem as chamas. Aproximem-se a menos de dois blocos e depois se afastem. | A maldição passa para o outro jogador. Quem estiver com ela ao zerar o relógio perde. |
+| Linked Fate | Ative o treino depois do preset e fique longe do parceiro antes de iniciar. | Um dos dois vai até o outro. A morte de um elimina ambos. |
+| Shared Vault experimental | Ative o treino, confirme a adesão e comece com os 41 slots vazios. Deposite uma pilha. | O parceiro retira a pilha na mão secundária. Só uma pessoa recebe os itens. |
 
 Para conferir os grupos, use 21 participantes, ative `/function minecraft_but:config/groups` após aplicar o preset e mantenha o tamanho 10. No Random Inventory, espere 10, 10 e 1. No Inventory Swap, espere 10, 9 e 2. Confira a borda com `/function minecraft_but:status` antes e depois da sequência.
+
+## v0.7.0
+
+**Artefato.** O ZIP contém 581 arquivos com `pack.mcmeta` e `data/` na raiz. SHA-256 `9f1df475caa006135a2be9862403fccbb0bd0ab28cf52c4df751c916f21a58f8`. O carregador oficial aceitou 481 funções e expandiu 36 macros. A comparação com a pasta `datapack` verificou cada arquivo.
+
+O ambiente usou Windows 11, Java 21 do SKlauncher e GameTestServer 1.21.11. Os auxiliares Java temporários criaram jogadores ServerPlayer e acionaram funções nativas. A medição usa System.nanoTime e a quota de comandos da função. Os tempos variam com a carga e o aquecimento da JVM. Não foram medidos MSPT completo, pacotes de rede ou memória por operação.
+
+```powershell
+python tools/build.py
+python tests/model.py
+```
+
+### Reunião das duplas
+
+O auxiliar Duos preparou uma plataforma de pedra, colocou os participantes em posições distintas quando havia espaço e executou `start` nos dois modos. Verificou a reciprocidade dos parceiros, IDs únicos, dois integrantes por grupo, coordenadas finais e número de teleportes. Para 500, os 250 teleportes foram confirmados em cada modo. Algumas duplas já compartilhavam uma posição inicial, por isso a mudança de coordenadas foi observada em 243 jogadores. O primeiro teste de treino usou dois jogadores e uma reunião. A medição abaixo inclui validação, sorteio, reunião e ativação.
+
+| Jogadores | Duplas | Linked Fate (ms) | Unidades | Shared Vault (ms) | Unidades |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 2 | 156,073 | 371 | 56,798 | 372 |
+| 6 | 3 | 36,575 | 486 | 185,667 | 487 |
+| 20 | 10 | 384,085 | 1291 | 210,133 | 1292 |
+| 100 | 50 | 283,618 | 5894 | 306,763 | 5895 |
+| 300 | 150 | 613,470 | 17422 | 448,886 | 17419 |
+| 500 | 250 | 1218,752 | 28937 | 936,434 | 28939 |
+
+Em 500, um tick de jogo sem eventos levou 23,635 ms no Linked Fate e 15,097 ms no Shared Vault. O avanço manual de rodada levou 458,514 e 345,494 ms. O jogo manteve os parceiros após a pausa, retomada e execução da função de carga. A borda diminuiu uma vez. O teste com piso de lava recusou a partida sem teleportes.
+
+### Linked Fate
+
+| Condição | Esperado | Observado | Resultado |
+| --- | --- | --- | --- |
+| Dois inscritos em competição ou três inscritos | Aguardar nas inscrições | Ambos recusados. Treino com dois aceito | PASSOU |
+| Morte durante a preparação, parceiro distante | Morrer uma vez cada | A morte comandada atingiu o parceiro em X=80, longe da origem. Restaram duas duplas | PASSOU |
+| Segunda morte em pausa | Vitória da última dupla | O parceiro morreu e a sessão terminou com dois sobreviventes | PASSOU |
+| Desconexão | Eliminar a dupla sem matar o outro integrante | A remoção da lista de jogadores deixou quatro vivos em duas duplas. O parceiro continuou vivo fora da disputa | PASSOU |
+| Exclusão, saída, saída em pausa e perda de elegibilidade | Eliminar a dupla sem matar o outro integrante | Quatro sobreviventes em duas duplas em cada cenário | PASSOU |
+| Seis mortes antes do mesmo tick | Empate | Todos morreram e a sessão terminou | PASSOU |
+| Piso de lava | Nenhuma reunião | Zero teleportes, inscrições abertas | PASSOU |
+| Distribuição inicial ligada | Distribuir primeiro e reunir cada dupla | Após preparar a área inteira com piso seguro, quatro participantes terminaram em dois pontos, com dois teleportes de reunião | PASSOU |
+| Queda, ataque de criatura ou PvP real | Morte vinculada | Só foi usada a morte por comando | NÃO EXECUTADO |
+| Respawn e retorno de cliente real | Continuar fora da disputa | Sem conexão real | NÃO EXECUTADO |
+
+O servidor inicialmente recusou o dano porque as conexões simuladas ainda aguardavam a confirmação de carregamento. O auxiliar passou a sinalizar a conclusão do carregamento. Só os ensaios com o dano efetivamente aplicado entram na tabela.
+
+## Inventários compartilhados
+
+**Shared Inventory e Global Inventory ficaram fora da distribuição.** Um item espelhado dá a cada jogador uma unidade física utilizável. No laboratório, cada ServerPlayer largou a pilha de diamante antes de outro tick do datapack. Dois jogadores produziram dois diamantes e 500 produziram 500. Uma leitura posterior não consegue impedir a coleta ou desfazer os efeitos já aplicados.
+
+O laboratório isolado foi criado com `python tests/inventory_lab.py <caminho-novo-fora-de-dist.zip>`. A leitura dos 41 slots de cada participante usa `execute if items` e conta ocupação. O snapshot grava os dois compostos `Inventory` e `equipment`. A projeção escreve somente a mão principal. A série usou 2, 3, 4, 20, 50, 100, 200, 300 e 500 jogadores simulados.
+
+| Operação em 500 jogadores | Unidades | Tempo |
+| --- | ---: | ---: |
+| Leitura de 20.500 slots ocupados | 41.503 | 38,321 ms |
+| Snapshot dos 500 inventários | 2.003 | 146,362 ms |
+| Projeção na mão principal | 502 | 241,443 ms |
+
+O cofre experimental usa posse exclusiva. Cada dupla dispõe de uma pilha. O depósito remove a pilha da mão principal. A retirada escreve na mão secundária vazia, confere o NBT e remove o registro. O inventário de cada jogador continua pessoal.
+
+| Condição | Esperado | Observado | Resultado |
+| --- | --- | --- | --- |
+| Espelhamento, um diamante por grupo | Uma unidade no chão | 2 a 500 unidades, uma por jogador | FALHOU |
+| Dois depósitos simultâneos | Só um depósito por dupla | Uma pilha guardada e outra na mão original | PASSOU |
+| Retirada simultânea | Um único destinatário | Uma entrega por dupla | PASSOU |
+| Pilha de 64, pausa e função de carga | Preservar quantidade | 64 na mão secundária do parceiro | PASSOU |
+| Espada com dano, encantamento e dados personalizados | Preservar componentes | Igualdade completa da pilha | PASSOU |
+| Outra dupla solicita a pilha | Negar acesso | Cofre original permaneceu ocupado | PASSOU |
+| Mão secundária ocupada | Preservar ambas as pilhas | Retirada recusada | PASSOU |
+| Inventários cheios na entrada | Bloquear o início | Inscrições permaneceram abertas | PASSOU |
+| Encerrar com estoque e recuperar | Apenas o depositante recebe | Outro UUID recusado, depositante recebeu a pilha | PASSOU |
+| Um integrante morre | Parceiro continua | Três vivos em duas duplas | PASSOU |
+| Coleta, consumo, colocação, fabricação ou baú em paralelo | Uma ação por unidade | Sem teste de cliques simultâneos | NÃO EXECUTADO |
+| Trocas de slots, cursor, armadura, shulker, bundle e interações de GUI | Preservar componentes e evitar perdas | Sem ensaio concorrente dessas operações | NÃO EXECUTADO |
+| Mortes simultâneas com estoque, keepInventory, reinício e queda de servidor | Preservar a propriedade | Sem teste de persistência nessas condições | NÃO EXECUTADO |
+| Grupo global com posse exclusiva | Um destinatário por pilha | Só o cofre por dupla foi implementado | NÃO EXECUTADO |
+
+### Carga do cofre
+
+O auxiliar Vault fez todos os jogadores pedirem o depósito no mesmo tick e depois a retirada no mesmo tick. Cada grupo produziu uma única entrega. Os tempos incluem a execução do motor e o tratamento dos pedidos. O cofre continua experimental. Uma falha entre a gravação dos dados de jogador e a do storage pode exigir restauração do backup.
+
+| Jogadores | Pilhas | Depósito (ms) | Unidades | Retirada (ms) | Unidades |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 1 | 19,773 | 115 | 19,505 | 125 |
+| 4 | 2 | 31,858 | 148 | 35,351 | 168 |
+| 20 | 10 | 80,977 | 404 | 99,918 | 504 |
+| 50 | 25 | 388,733 | 884 | 695,853 | 1134 |
+| 100 | 50 | 206,818 | 1684 | 356,238 | 2184 |
+| 200 | 100 | 271,609 | 3284 | 567,841 | 4284 |
+| 300 | 150 | 290,120 | 4884 | 626,191 | 6384 |
+| 500 | 250 | 486,037 | 8084 | 869,568 | 10584 |
+
+### Regressão
+
+Na cópia de um mundo da v0.6.0, o cliente carregou o ZIP, executou `/datapack list`, `version` e `/reload`. O modo 3, intervalo de 8 s, capacidade 500, nove pilhas, percentual 20, alcance 2 e espera 3 permaneceram iguais. A rodada em grupos do Random Inventory passou com 21 e 500 jogadores. O primeiro auxiliar tentou rodar a etapa seguinte com 500 jogadores mesmo tendo criado apenas 21. A repetição com as duas populações completou as verificações, incluindo a rodada simultânea de nove pilhas.
+
+O cliente local registrou [menu](assets/screenshots/menu-v070.png), [posições iniciais](assets/screenshots/duos-before.png), [reunião](assets/screenshots/duos-join.png), [HUD](assets/screenshots/duos-hud.png) e [vitória](assets/screenshots/duos-result.png) com três participantes simulados. Depois da reunião, o auxiliar afastou os participantes para mostrar os nomes. A morte de Jade por comando provocou a morte de Nilo. Em treino, Visitante depositou cinco diamantes e Captura retirou a pilha. [Depósito](assets/screenshots/vault-deposit.png) · [Retirada](assets/screenshots/vault-take.png).
+
+Os modelos conferiram 250 populações pares, 900 ciclos de troca, dois perfis de relógio, 8.982 divisões de grupos, 10.000 conjuntos de leis e 49.401 combinações de portadores. Os auxiliares executaram as 50 leis, 60 mudanças, vitória, empate, relógio surpresa, recuperação, cursor, componentes, grupos de 5, 10 e 20 no Inventory Swap e os dois modos de troca com 2, 3 e 20 jogadores. Random Inventory e Hot Potato foram exercitados com 2, 3 e 20 jogadores. A verificação de borda, filtro, quantidades, consentimento, pausa, desinstalação e recuperação passou.
+
+### Roteiro com dois clientes
+
+1. Use um mundo descartável em LAN. Instale o ZIP, confirme a versão, selecione Linked Fate, aplique `quick_test` e ative `config/training`. Grave o menu, as posições iniciais e a reunião. Teste queda, morte por criatura, PvP, respawn e saída.
+2. Em outra sessão, selecione Shared Vault. Com os 41 slots vazios, confirme os dois jogadores. Deposite uma pilha e peça aos dois para tentar retirá-la. Registre a mão secundária, o chão e os contêineres. Repita com uma shulker, uma trouxa e uma ferramenta nomeada.
+3. Repita com um baú aberto, cursor ocupado, morte, reconexão e `/reload`. Registre o estoque antes e depois. Conserve uma cópia do mundo e repita após reinicialização.
+4. Para o espelhamento, use somente a cópia de laboratório. Compare a quantidade total antes e depois de largar uma pilha, consumir um alimento, colocar um bloco e fabricar. Confira os resultados externos antes da próxima leitura.
 
 ## v0.6.0
 

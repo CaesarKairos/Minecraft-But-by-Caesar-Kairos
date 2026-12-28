@@ -45,3 +45,8 @@ scoreboard players reset @s mb_measure
 scoreboard players reset @s mb_order
 scoreboard players reset @s mb_still
 scoreboard players reset @s mb_moved
+scoreboard players reset @s mb_partner
+scoreboard players reset @s mb_group
+scoreboard players reset @s mb_roster
+scoreboard players reset @s mb_take
+scoreboard players reset @s mb_deposit

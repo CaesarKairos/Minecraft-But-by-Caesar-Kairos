@@ -12,14 +12,14 @@
 - [Configuração e presets](#configuração-e-presets)
 - [Regras e fases](#regras-e-fases)
 - [Recuperação e desinstalação](#recuperação-e-desinstalação)
-- [Detalhes dos cinco modos](#detalhes-dos-cinco-modos)
+- [Detalhes dos sete modos](#detalhes-dos-sete-modos)
 - [Funções internas](#funções-internas)
 
 ## Instalação e atualização
 
 Use **Java Edition 1.21.11** com formato de datapack 94.1. A partida exige de 2 a 500 pessoas e permite uma sessão por mundo. O anfitrião precisa de permissão para executar funções. Os demais jogadores usam `/trigger`.
 
-1. Baixe o [ZIP da v0.6.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
+1. Baixe o [ZIP da v0.7.0](dist/Minecraft-But-by-Caesar-Kairos.zip).
 2. Em um mundo novo, importe o ZIP pela tela de datapacks e habilite-o. Em um mundo existente, faça um backup e copie o ZIP inteiro para `saves/<mundo>/datapacks/`. No servidor vanilla, use `<pasta-do-mundo>/datapacks/`.
 3. Para jogar em LAN, abra o mundo para a rede local. No mundo ou no servidor, execute os comandos abaixo.
 
@@ -44,11 +44,13 @@ Selecione **uma** destas funções ou use o botão correspondente no menu.
 /function minecraft_but:setgame/random_laws
 /function minecraft_but:setgame/random_inventory
 /function minecraft_but:setgame/hot_potato
+/function minecraft_but:setgame/linked_fate
+/function minecraft_but:setgame/shared_vault
 ```
 
 Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e sem equipe. O anfitrião pode administrar de fora da partida.
 
-1. Abra `/function minecraft_but:menu` e clique em um dos cinco modos. Para escolher pelo chat, use um dos comandos de seleção acima.
+1. Abra `/function minecraft_but:menu` e clique em um dos sete modos. Para escolher pelo chat, use um dos comandos de seleção acima.
 2. Selecione o preset de partida rápida. O centro será o local do anfitrião. Abra as inscrições.
 
 ```mcfunction
@@ -57,7 +59,7 @@ Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e
 /function minecraft_but:open
 ```
 
-3. Cada pessoa que vai participar, inclusive o anfitrião se quiser jogar, executa `/trigger mb_join set 1` ou, no Random Inventory, `/trigger mb_confirm set 1`.
+3. Cada pessoa que vai participar, inclusive o anfitrião se quiser jogar, executa `/trigger mb_join set 1` ou, no Random Inventory e no Shared Vault, `/trigger mb_confirm set 1`.
 4. O operador confere o número de inscritos e inicia.
 
 ```mcfunction
@@ -65,7 +67,7 @@ Todos os participantes precisam estar vivos, em **Survival**, no **Overworld** e
 /function minecraft_but:start
 ```
 
-Com o preset rápido, são 15 segundos de preparação. A primeira troca ocorre aos 30 segundos no Position Swap ou entre 25 e 35 segundos no Inventory Swap surpresa. No Random Laws, a primeira lei aparece aos 15 segundos e muda aos 30. Para experimentar outro modo, encerre com `/function minecraft_but:stop`, selecione o novo modo, abra as inscrições novamente e repita os passos 3 e 4. No Random Inventory, a primeira substituição ocorre aos 30 segundos. No Hot Potato, o primeiro sorteio ocorre aos 15 segundos e a maldição explode aos 30. O preset e o centro continuam selecionados.
+Com o preset rápido, são 15 segundos de preparação. A primeira troca ocorre aos 30 segundos no Position Swap ou entre 25 e 35 segundos no Inventory Swap surpresa. No Random Laws, a primeira lei aparece aos 15 segundos e muda aos 30. Para experimentar outro modo, encerre com `/function minecraft_but:stop`, selecione o novo modo, abra as inscrições novamente e repita os passos 3 e 4. Nos modos de duplas, a reunião acontece antes da preparação e a primeira rodada termina aos 30 segundos. No Random Inventory, a primeira substituição ocorre aos 30 segundos. No Hot Potato, o primeiro sorteio ocorre aos 15 segundos e a maldição explode aos 30. O preset e o centro continuam selecionados.
 
 ## Comandos dos jogadores
 
@@ -74,7 +76,10 @@ Os comandos abaixo dispensam OP. Use o valor `1`. O atalho `/trigger mb_join` eq
 | Comando | Quando usar | Resultado |
 | --- | --- | --- |
 | `/trigger mb_confirm set 1` | Inscrições de Random Inventory | Confirma a remoção dos itens e entra na partida. |
-| `/trigger mb_join set 1` | Inscrições dos outros quatro modos | Entra na lista de participantes se houver vaga e você cumprir os requisitos. |
+| `/trigger mb_confirm set 1` | Inscrições de Shared Vault | Aceita o cofre experimental. Guarde os itens antes de começar. |
+| `/trigger mb_deposit set 1` | Shared Vault, preparação, jogo ou pausa | Deposita a pilha da mão principal no cofre da dupla. |
+| `/trigger mb_take set 1` | Shared Vault, preparação, jogo ou pausa | Retira a pilha para a mão secundária vazia. |
+| `/trigger mb_join set 1` | Inscrições dos outros cinco modos | Entra na lista de participantes se houver vaga e você cumprir os requisitos. |
 | `/trigger mb_leave set 1` | Inscrições, preparação, jogo ou pausa | Sai da sessão. Durante o jogo, deixa de contar como sobrevivente. Se estiver assistindo, volta ao Survival. |
 | `/trigger mb_watch set 1` | Preparação, jogo ou pausa | Entra como espectador. Exige Survival, Overworld, ausência de equipe e de exclusão na sessão. |
 
@@ -82,7 +87,7 @@ Se o jogo disser que o trigger está indisponível, confira a fase, sua inscriç
 
 ## Comandos do operador
 
-As funções abaixo exigem permissão para usar `/function`. **Todos** significa que o comando funciona com qualquer um dos cinco modos. Os números de fase aparecem em `status` e estão explicados em [Regras e fases](#regras-e-fases).
+As funções abaixo exigem permissão para usar `/function`. **Todos** significa que o comando funciona com qualquer um dos sete modos. Os números de fase aparecem em `status` e estão explicados em [Regras e fases](#regras-e-fases).
 
 | Comando | Modo | Fase | O que faz |
 | --- | --- | --- | --- |
@@ -95,13 +100,16 @@ As funções abaixo exigem permissão para usar `/function`. **Todos** significa
 | `/function minecraft_but:setgame/random_laws` | Random Laws | 0 ou 1 | Seleciona o desafio de leis. |
 | `/function minecraft_but:setgame/random_inventory` | Random Inventory | 0 | Seleciona a substituição destrutiva e exibe o aviso. |
 | `/function minecraft_but:setgame/hot_potato` | Hot Potato | 0 ou 1 | Seleciona o desafio da maldição. |
+| `/function minecraft_but:setgame/linked_fate` | Linked Fate | 0 ou 1 | Seleciona a morte conectada. |
+| `/function minecraft_but:setgame/shared_vault` | Shared Vault experimental | 0 | Seleciona o cofre por dupla. |
+| `/function minecraft_but:admin/reclaim {session:3,group:1}` | Cofre de uma sessão antiga | 0 | Recupera a pilha para o depositante. Use com `execute as`. |
 | `/function minecraft_but:open` | Todos | 0 | Abre uma sessão de inscrições com o modo escolhido. |
 | `/function minecraft_but:start` | Todos | 1 | Valida os inscritos, define a área, aplica a distribuição inicial se habilitada e inicia a preparação. |
-| `/function minecraft_but:pause` | Todos | 2 ou 3 | Suspende o relógio, as trocas e o dano da borda. O mundo continua ativo. |
+| `/function minecraft_but:pause` | Todos | 2 ou 3 | Suspende o relógio, as trocas e o dano da borda. O mundo, as eliminações e o cofre continuam ativos. |
 | `/function minecraft_but:resume` | Todos | 4 | Retoma a preparação ou o jogo com o tempo restante. |
-| `/function minecraft_but:swap_now` | Todos | 3 | Executa a rodada do modo selecionado. Em Hot Potato, elimina os portadores imediatamente. Após sucesso, conta a rodada, reduz a borda se ativa e reinicia o intervalo. |
+| `/function minecraft_but:swap_now` | Todos | 3 | Executa a rodada do modo selecionado. Em Hot Potato, elimina os portadores imediatamente. Nos modos de duplas, avança a rodada e reduz a borda se estiver ligada. Após sucesso, conta a rodada, reduz a borda se ativa e reinicia o intervalo. |
 | `/function minecraft_but:stop` | Todos | 1 a 4 | Encerra a sessão, remove a interface e restaura os espectadores do desafio. Os itens e as consequências da partida permanecem. |
-| `/function minecraft_but:admin/add` | Exceto Random Inventory | 1 | Inscreve o jogador que executa a função, exceto em Random Inventory, que exige confirmação pessoal. |
+| `/function minecraft_but:admin/add` | Exceto Random Inventory e Shared Vault | 1 | Inscreve o jogador que executa a função. Os dois modos com confirmação exigem adesão pessoal. |
 | `/function minecraft_but:admin/remove` | Todos | 1 | Remove a inscrição do jogador que executa a função. Ele pode entrar novamente. |
 | `/function minecraft_but:exclude` | Todos | 1 a 4 | Retira o jogador da sessão e bloqueia sua adesão até a liberação ou o fim da partida. |
 | `/function minecraft_but:include` | Todos | 1 a 4 | Remove o bloqueio. O jogador precisa solicitar a adesão. |
@@ -126,12 +134,12 @@ Para excluir a si mesmo, também basta `/function minecraft_but:exclude`. O sele
 **Quando usar cada opção**
 
 - `admin/remove` cancela uma inscrição e permite que a pessoa entre novamente.
-- `exclude` impede novas inscrições e a entrada como espectador naquela sessão, inclusive após reconexão. O jogador fica fora das trocas, da borda, da equipe e da contagem de sobreviventes. Se restar só um, ele vence no próximo tick.
-- `include` libera a pessoa. Durante as inscrições ela pode usar `mb_join` ou `mb_confirm` no Random Inventory. Depois do início, só pode assistir com `mb_watch`. A próxima sessão começa sem as exclusões anteriores.
+- `exclude` impede novas inscrições e a entrada como espectador naquela sessão, inclusive após reconexão. O jogador fica fora das trocas, da borda, da equipe e da contagem de sobreviventes. No Linked Fate, a exclusão elimina a dupla inteira. No Shared Vault, o parceiro continua.
+- `include` libera a pessoa. Durante as inscrições ela pode usar `mb_join` ou `mb_confirm` no Random Inventory e no Shared Vault. Depois do início, só pode assistir com `mb_watch`. A próxima sessão começa sem as exclusões anteriores.
 
 ## Configuração e presets
 
-As configurações gerais valem para os cinco modos. As leis e o relógio surpresa têm opções próprias. Altere os valores antes de iniciar, nas fases 0 ou 1. Os menus de consulta ficam disponíveis em qualquer fase.
+As configurações gerais valem para os sete modos. As leis e o relógio surpresa têm opções próprias. Altere os valores antes de iniciar, nas fases 0 ou 1. Os menus de consulta ficam disponíveis em qualquer fase.
 
 | Comando | O que faz |
 | --- | --- |
@@ -149,6 +157,7 @@ As configurações gerais valem para os cinco modos. As leis e o relógio surpre
 | `/function minecraft_but:config/laws` | Abre o menu de leis. 1 indica habilitada e 0 indica desabilitada. |
 | `/function minecraft_but:config/laws/page/1` até `/function minecraft_but:config/laws/page/5` | Mostram as páginas de dez leis cada. |
 | `/function minecraft_but:config/laws/all` | Habilita as 50 leis. |
+| `/function minecraft_but:config/training` | Alterna o treino para uma dupla. Use depois do preset. |
 | `/function minecraft_but:config/groups` | Alterna o processamento em grupos no Inventory Swap e no Random Inventory. |
 | `/function minecraft_but:config/set {key:"group_size",value:10}` | Ajusta o tamanho máximo do grupo entre 3 e 20. |
 | `/function minecraft_but:config/random_inventory` | Mostra atalhos para pilhas e quantidade. |
@@ -225,11 +234,11 @@ Antes da partida, clique em uma lei no menu ou execute a função correspondente
 | `friends` | 300 s | 60 s | 360 s | 10 s | 256 | 20 | 32 |
 | `quick_test` | 15 s | 15 s | 30 s | 10 s | 128 | 8 | 32 |
 
-Os quatro presets desligam os grupos, restauram o tamanho 10 e definem `pvp=1`, `border=1`, `sound=1`, `surprise=1` e tolerância de 5 s. Só `large_event` ativa a distribuição inicial por padrão. Aplicar um preset substitui os ajustes individuais e preserva o centro e o modo. Em opções de ligar e desligar, **1** significa ligado e **0** desligado. Cada chamada alterna o valor.
+Os quatro presets desligam o treino e os grupos, restauram o tamanho 10 e definem `pvp=1`, `border=1`, `sound=1`, `surprise=1` e tolerância de 5 s. Só `large_event` ativa a distribuição inicial por padrão. Aplicar um preset substitui os ajustes individuais e preserva o centro e o modo. Em opções de ligar e desligar, **1** significa ligado e **0** desligado. Cada chamada alterna o valor.
 
-**Capacidade.** O padrão é 500. Escolha o modo antes de aplicar `large_event`. O preset define 300 para Position Swap, 50 para Inventory Swap e 500 para Random Laws, Random Inventory e Hot Potato. Use `config/set` com `capacity` para ajustar o limite entre 2 e 500. Veja os [resultados dos testes](TESTES.md) para planejar o evento.
+**Capacidade.** O padrão é 500. Escolha o modo antes de aplicar `large_event`. O preset define 300 para Position Swap, 50 para Inventory Swap e 500 para Random Laws, Random Inventory, Hot Potato, Linked Fate e Shared Vault. Use `config/set` com `capacity` para ajustar o limite entre 2 e 500. Veja os [resultados dos testes](TESTES.md) para planejar o evento.
 
-No Inventory Swap com surpresa ligada, `default`, `large_event` e `friends` sorteiam 60 a 300 segundos por rodada. `quick_test` sorteia 10 a 20 segundos. O aviso é sempre de 5 segundos. Os ajustes `interval` e `warning` valem para os cinco modos. No Inventory Swap, desligue a surpresa para usar esses valores.
+No Inventory Swap com surpresa ligada, `default`, `large_event` e `friends` sorteiam 60 a 300 segundos por rodada. `quick_test` sorteia 10 a 20 segundos. O aviso é sempre de 5 segundos. Os ajustes `interval` e `warning` valem para os sete modos. No Inventory Swap, desligue a surpresa para usar esses valores.
 
 ### Todos os ajustes numéricos
 
@@ -265,7 +274,7 @@ A borda é um quadrado virtual em torno do centro. O datapack compara os blocos 
 | Código | Fase | O que acontece |
 | --- | --- | --- |
 | 0 | Livre | Escolha um modo, configure e abra as inscrições. |
-| 1 | Inscrições | Jogadores entram e saem. Para entrar ou sair do modo Random Inventory, encerre a sessão antes de trocar de modo. |
+| 1 | Inscrições | Jogadores entram e saem. Para entrar ou sair do modo Random Inventory ou Shared Vault, encerre a sessão antes de trocar de modo. |
 | 2 | Preparação | Os inscritos podem explorar, coletar itens e preparar armadilhas. A equipe `mb_game` bloqueia PvP direto entre eles. |
 | 3 | Jogo | O relógio conta até a próxima troca. O PvP entre participantes segue a opção `pvp` e as regras do servidor. |
 | 4 | Pausa | O relógio, as trocas e o dano da borda param. Mobs, quedas, fome e eliminações continuam. |
@@ -304,9 +313,9 @@ Quando o registro estiver disponível, ele identifica a sessão, a rodada e os j
 3. Em estado 0, execute `/function minecraft_but:uninstall`.
 4. Retire o ZIP de `datapacks/` e execute `/reload`. Confirme com `/datapack list`.
 
-## Detalhes dos cinco modos
+## Detalhes dos sete modos
 
-[Position Swap](#position-swap) · [Inventory Swap](#inventory-swap) · [Random Laws e as 50 leis](#random-laws) · [Random Inventory](#random-inventory) · [Hot Potato](#hot-potato)
+[Position Swap](#position-swap) · [Inventory Swap](#inventory-swap) · [Random Laws e as 50 leis](#random-laws) · [Random Inventory](#random-inventory) · [Hot Potato](#hot-potato) · [Linked Fate](#linked-fate) · [Shared Vault](#shared-vault-experimental)
 
 Nos dois modos de troca, o datapack sorteia um ciclo entre os sobreviventes. Em dupla, A e B trocam entre si. Em trio, por exemplo, A recebe de B, B recebe de C e C recebe de A. Cada origem é usada uma vez. Vida, fome, experiência e efeitos pertencem ao próprio jogador.
 
@@ -430,12 +439,48 @@ A cada dois ticks, um portador sem espera passa a maldição ao sobrevivente ele
 /function minecraft_but:config/set {key:"cooldown",value:3}
 ```
 
+### Linked Fate
+
+Use `/function minecraft_but:setgame/linked_fate` e abra as inscrições. São necessários **4 a 500 participantes em número par**. Para testar com duas pessoas, aplique o preset e depois ative `/function minecraft_but:config/training`. Uma dupla em treino joga até ser eliminada ou o operador parar a partida.
+
+O jogo embaralha os inscritos e forma pares consecutivos. Se a distribuição inicial estiver ligada, ela vem primeiro. Em cada dupla, o primeiro sorteado vai até o segundo, que fica no lugar. Os dois têm a mesma chance de viajar. O jogo confere todos os destinos antes de mover alguém. A preparação começa após a reunião.
+
+Use piso sólido e plano, com dois blocos de ar, dentro da borda virtual. Se a reunião falhar, confira os inscritos, reposicione quem estiver em local perigoso e use `start` novamente. O jogo recusa destinos fora da lista de pisos seguros, inclusive alguns blocos sólidos. Um erro de teleporte pode deixar jogadores já reunidos nas novas posições. A partida continua nas inscrições.
+
+O chat identifica o parceiro. A barra de ação mostra o número da dupla, o parceiro, as duplas vivas e a rodada. Cada pessoa mantém seus itens, vida, XP, fome e efeitos. Os pares ficam fixos até o fim da sessão.
+
+**Morte.** Se um integrante morrer, o jogo elimina ambos e usa `kill` no parceiro vivo da mesma sessão. O mundo decide os drops. A morte vale durante preparação e pausa. Se o jogo impedir a morte, a dupla ainda sai da disputa. A saída, desconexão, exclusão ou perda de elegibilidade também elimina a dupla, sem matar o parceiro. Quem retorna depois da eliminação fica fora da disputa.
+
+**Vitória.** A última dupla vence. Se todas forem eliminadas na mesma janela, há empate. A preparação usa a proteção da equipe `mb_game`. Depois dela, o PvP ligado permite dano direto inclusive entre parceiros. O Minecraft continua controlando danos indiretos.
+
+Nos dois modos de duplas, a rodada dura 60 segundos por padrão. O aviso anuncia o fechamento da borda ou a próxima rodada. `swap_now` avança o relógio de rodada sem trocar posições, inventários ou parceiros. A borda encolhe uma vez por rodada quando ligada.
+
+### Shared Vault experimental
+
+O modo 7 oferece um **cofre de uma pilha por dupla**. Cada jogador conserva seus próprios slots. A morte de um integrante deixa o outro na disputa. A última dupla com pelo menos um sobrevivente vence. A reunião inicial, o treino e o relógio seguem as regras de Linked Fate.
+
+Use uma cópia de teste. Escolha `/function minecraft_but:setgame/shared_vault`, abra as inscrições e peça que todos executem `/trigger mb_confirm set 1`. Guarde todos os itens, retire a armadura e esvazie a mão secundária. Feche as telas e guarde o item do cursor. O jogo verifica os 41 slots. Cursor, grade de fabricação e baús ficam fora do cofre.
+
+1. Segure uma pilha na mão principal e use `/trigger mb_deposit set 1`. O jogo guarda a pilha e esvazia essa mão.
+2. Com a mão secundária vazia, qualquer sobrevivente da mesma dupla pode usar `/trigger mb_take set 1`. O jogo confere o resultado antes de apagar o estoque.
+3. Se ambos pedirem a mesma pilha, o primeiro pedido processado a recebe. Um cofre ocupado recusa novos depósitos. O cofre continua disponível durante a pausa. A morte e os drops pessoais seguem as regras do mundo.
+
+Ao encerrar a partida, a pilha pendente fica guardada por sessão e dupla. O operador pode consultar `/data get storage minecraft_but:vault stock` e devolvê-la **ao depositante original**, em Survival, com a mão secundária vazia. Substitua Alex e os dois números pelos dados da sessão.
+
+```mcfunction
+/execute as Alex run function minecraft_but:admin/reclaim {session:3,group:1}
+```
+
+Recupere todas as pilhas antes de desinstalar. Se o cofre entrar em recuperação, pare as interações, faça uma cópia do mundo e confira `minecraft_but:vault`. O comando `admin/resolve` fica bloqueado para conflitos de cofre. Use um backup íntegro se houver dúvida sobre a transferência.
+
+[Resultados do espelhamento e limites do cofre](TESTES.md).
+
 ## Funções internas
 
-A v0.6.0 acrescenta `core/upgrade6` para migrar as configurações. Em `modes/random_inventory/`, as funções `join`, `round`, `snapshot`, `save` e `commit` confirmam a adesão, validam a rodada, guardam os dados e aplicam o sorteio. Em `modes/hot_potato/`, `draw` e `select` sorteiam os portadores, `tick`, `scan`, `near` e `pass` controlam as transferências, `signal` e `ui` exibem o estado, `disarm` libera um portador quando necessário e `explode`, `eliminate` e `clear` encerram a rodada ou limpam a sessão.
+A v0.7.0 usa `core/upgrade7` para criar os placares de duplas e cofre. As funções em `core/pairs/` controlam o pareamento, a reunião, o HUD, a morte conectada e a vitória. `modes/shared_vault/` serializa os pedidos de depósito e retirada. A v0.6.0 acrescenta `core/upgrade6` para migrar as configurações. Em `modes/random_inventory/`, as funções `join`, `round`, `snapshot`, `save` e `commit` confirmam a adesão, validam a rodada, guardam os dados e aplicam o sorteio. Em `modes/hot_potato/`, `draw` e `select` sorteiam os portadores, `tick`, `scan`, `near` e `pass` controlam as transferências, `signal` e `ui` exibem o estado, `disarm` libera um portador quando necessário e `explode`, `eliminate` e `clear` encerram a rodada ou limpam a sessão.
 
 <details>
-<summary>Referência técnica das funções automáticas da v0.6.0</summary>
+<summary>Referência técnica das funções automáticas da v0.7.0</summary>
 
 Os nomes abaixo são caminhos no namespace `minecraft_but`. O motor chama essas funções com o contexto da sessão, do jogador ou de uma macro. Para jogar, use os comandos públicos acima. Executar funções internas diretamente pode alterar a partida ou os itens.
 

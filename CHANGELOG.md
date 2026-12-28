@@ -1,3 +1,10 @@
+# 0.7.0
+
+- Linked Fate sorteia duplas, reúne os parceiros antes da preparação e conecta suas mortes. O treino permite jogar com duas pessoas.
+- Shared Vault experimental guarda uma pilha por dupla. A retirada exige mão secundária vazia. O operador pode recuperar o estoque pendente para quem depositou.
+- Os modos de dupla têm HUD próprio, rodada de borda e vitória por dupla. O menu ganhou opções de treino e seleção.
+- O laboratório de inventário espelhado demonstrou duplicação ao largar itens antes da sincronização. Shared Inventory e Global Inventory ficaram fora do ZIP de jogo.
+
 # 0.6.0
 
 - Random Inventory também aceita grupos opcionais, com tamanho máximo configurável de 3 a 20 jogadores e 20 ticks entre grupos. O último participante recebe seus itens mesmo quando fica sozinho.
